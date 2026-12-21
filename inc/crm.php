@@ -503,6 +503,40 @@ function crm_migrar(PDO $db): void
         $versao = 8;
     }
 
+    /* v9: onboarding por cliente (link secreto, quem é quem e o que foi marcado
+       na página, em JSON). Tabela nova; nada é apagado. */
+    if ($versao < 9) {
+        $db->exec("CREATE TABLE IF NOT EXISTS onboardings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lead_id INTEGER NOT NULL UNIQUE REFERENCES leads(id) ON DELETE CASCADE,
+            token TEXT NOT NULL UNIQUE,
+            ativa INTEGER NOT NULL DEFAULT 1,
+            nome TEXT NOT NULL DEFAULT '',
+            empresa TEXT NOT NULL DEFAULT '',
+            data_reuniao TEXT NOT NULL DEFAULT '',
+            data_diagnostico TEXT NOT NULL DEFAULT '',
+            prazo_acessos TEXT NOT NULL DEFAULT '48 horas',
+            decisor TEXT NOT NULL DEFAULT '',
+            ponto_focal TEXT NOT NULL DEFAULT '',
+            aprova_criativos TEXT NOT NULL DEFAULT '',
+            atende_leads TEXT NOT NULL DEFAULT '',
+            financeiro TEXT NOT NULL DEFAULT '',
+            marcas TEXT NOT NULL DEFAULT '',
+            marcas_em TEXT,
+            acessos_em TEXT,
+            criado_em TEXT NOT NULL,
+            atualizado_em TEXT NOT NULL,
+            criado_por TEXT NOT NULL DEFAULT '',
+            visitas INTEGER NOT NULL DEFAULT 0,
+            primeira_visita TEXT,
+            ultima_visita TEXT,
+            secao_max INTEGER NOT NULL DEFAULT 0,
+            tempo_total INTEGER NOT NULL DEFAULT 0
+        )");
+        $db->exec('PRAGMA user_version = 9');
+        $versao = 9;
+    }
+
     /* Pontua os leads que ainda não têm pontuação (os antigos, na primeira vez) */
     if ((!empty($pontuarDepois) || !empty($repontuarTodos)) && function_exists('crm_pontuar')) {
         $sem = $db->query(!empty($repontuarTodos) ? 'SELECT * FROM leads' : "SELECT * FROM leads WHERE classe = ''")->fetchAll();
@@ -864,3 +898,4 @@ function crm_link_whatsapp(string $numero, string $mensagem = ''): string
 require __DIR__ . '/funil.php';
 require __DIR__ . '/integracoes.php';
 require __DIR__ . '/proposta.php';
+require __DIR__ . '/onboarding.php';

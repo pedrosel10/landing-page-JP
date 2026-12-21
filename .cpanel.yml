@@ -23,6 +23,9 @@ deployment:
     # Proposta do cliente (/jp/proposta/?t=CÓDIGO): só o index.php; o conteúdo vem do CRM
     - /bin/mkdir -p ${DEPLOYPATH}proposta
     - /bin/cp proposta/index.php ${DEPLOYPATH}proposta/
+    # Onboarding do cliente (/jp/onboarding/?t=CÓDIGO): mesmo esquema da proposta
+    - /bin/mkdir -p ${DEPLOYPATH}onboarding
+    - /bin/cp onboarding/index.php ${DEPLOYPATH}onboarding/
     # CRM: código apenas (inc/ inclui o .htaccess que bloqueia acesso direto)
     - /bin/cp -R inc $DEPLOYPATH
     - /bin/cp -R api $DEPLOYPATH

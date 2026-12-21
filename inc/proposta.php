@@ -186,8 +186,14 @@ function crm_proposta_ativar(int $leadId, bool $ativa, string $autor): void
     crm_nota($leadId, $autor, $ativa ? 'Link da proposta reativado.' : 'Link da proposta desativado.');
 }
 
-/* Endereço público da proposta (o painel fica em /jp/admin, a proposta em /jp/proposta) */
 function crm_proposta_url(string $token, bool $previa = false): string
+{
+    return crm_pagina_url('proposta', $token, $previa);
+}
+
+/* Endereço público da página do cliente (o painel fica em /jp/admin; as páginas, em
+   /jp/proposta e /jp/onboarding) */
+function crm_pagina_url(string $pasta, string $token, bool $previa): string
 {
     $admin = rtrim(crm_caminho_admin(), '/');
     $base = rtrim(str_replace('\\', '/', dirname($admin)), '/');
@@ -195,7 +201,7 @@ function crm_proposta_url(string $token, bool $previa = false): string
     if (!preg_match('/^[a-z0-9.\-]+(:\d+)?$/i', $host)) {
         $host = 'localhost';
     }
-    return (crm_https() ? 'https://' : 'http://') . $host . $base . '/proposta/?t=' . $token . ($previa ? '&previa=1' : '');
+    return (crm_https() ? 'https://' : 'http://') . $host . $base . '/' . $pasta . '/?t=' . $token . ($previa ? '&previa=1' : '');
 }
 
 /* "2026-11-24 15:00:00" ou "2026-11-24" → "24 de novembro de 2026" (sem data: hoje) */

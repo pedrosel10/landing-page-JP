@@ -71,6 +71,22 @@ Nenhum dado de cliente fica no repositório: a página puxa tudo do banco. O nú
 do botão "Quero começar" fica em `CRM_PROPOSTA_WHATSAPP` (`inc/config.php`); vazio, o botão
 abre um e-mail.
 
+## Onboarding do cliente (`/jp/onboarding/?t=CÓDIGO`)
+
+Página da reunião de início, gerada na ficha do lead (bloco "Onboarding"), no mesmo esquema
+da proposta: link secreto, "Gerar link novo", "Desativar link" e "Abrir para apresentar".
+
+- **Marcações:** acessos liberados, temas conversados e números da calculadora são salvos no
+  banco e aparecem na ficha. Quem tem o link pode marcar (cliente e sócios, inclusive em
+  "Abrir para apresentar", que só não conta como abertura do cliente).
+- **E-mail dos acessos e ID do Business na Meta:** ficam só no banco; preencha em
+  Integrações → Onboarding. Sem e-mail salvo, a página mostra o contato@ do site.
+- **Prévia do modelo:** `admin/onboarding-exemplo.php` (só logado).
+
+Arquivos: `onboarding/index.php`, `inc/onboarding-modelo.php` (HTML), `inc/onboarding.php`
+(regras) e `api/onboarding.php` (marcações e leitura). Ao mudar a lista de acessos, os
+cadernos ou as seções no modelo, mude também as listas de `inc/onboarding.php`.
+
 ## Onde ficam os leads (e por que o deploy não apaga)
 
 O banco SQLite fica em `~/jp_crm_dados/` no servidor, **um nível acima do `public_html`**

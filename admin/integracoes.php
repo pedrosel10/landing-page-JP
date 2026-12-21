@@ -64,6 +64,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $db->exec("UPDATE envios SET status = 'pendente', tentativas = 0 WHERE status = 'erro'");
         crm_processar_envios(20);
         crm_aviso('Reenvio feito. Veja o resultado na tabela abaixo.');
+    } elseif ($acao === 'salvar_onboarding') {
+        $email = trim((string) ($_POST['onboarding_email'] ?? ''));
+        if ($email !== '' && (strlen($email) > 160 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+            crm_aviso('O e-mail dos acessos parece inválido. Nada foi salvo.', 'erro');
+        } else {
+            crm_config_salvar([
+                'onboarding_email'   => $email,
+                'onboarding_meta_bm' => substr(preg_replace('/\D/', '', (string) ($_POST['onboarding_meta_bm'] ?? '')) ?? '', 0, 25),
+            ]);
+            crm_aviso('Dados do onboarding salvos. Já valem para todos os links.');
+        }
+        header('Location: integracoes.php#onboarding');
+        exit;
     } elseif ($acao === 'salvar_google') {
         $valores = ['google_ativo' => isset($_POST['google_ativo']) ? '1' : '0'];
         foreach (['mql', 'sql', 'agendada', 'ganho'] as $ev) {
@@ -170,6 +183,20 @@ crm_topo('Integrações', $usuario);
       <button type="submit" class="btn btn-claro">Gerar endereço</button>
     </form>
     <p class="muted regra"><?= $comGclid ?> lead(s) chegaram com clique de anúncio do Google (gclid).</p>
+  </section>
+
+  <section class="cartao integ" id="onboarding">
+    <div class="integ-cab"><h2>Onboarding · Para onde o cliente libera os acessos</h2><span class="estado estado-<?= crm_config('onboarding_email') !== '' ? 'ok' : 'aviso' ?>"><?= crm_config('onboarding_email') !== '' ? 'Preenchido' : 'Falta o e-mail' ?></span></div>
+    <form method="post" class="form">
+      <?= crm_csrf_campo() ?>
+      <input type="hidden" name="acao" value="salvar_onboarding">
+      <div class="duas">
+        <label>E-mail que recebe os acessos<input type="email" name="onboarding_email" maxlength="160" autocomplete="off" value="<?= h(crm_config('onboarding_email')) ?>"></label>
+        <label>ID do Business da J.P.Growth na Meta<input name="onboarding_meta_bm" inputmode="numeric" maxlength="25" value="<?= h(crm_config('onboarding_meta_bm')) ?>" placeholder="Ex.: 123456789012345"></label>
+      </div>
+      <div class="botoes"><button type="submit" class="btn btn-primario">Salvar</button></div>
+    </form>
+    <p class="muted regra">Fica só no banco e aparece na página de onboarding de todos os clientes. Sem e-mail, a página mostra contato@pedroselestrim.com; sem o ID, diz que ele vai pelo grupo do WhatsApp.</p>
   </section>
 
   <section class="cartao">

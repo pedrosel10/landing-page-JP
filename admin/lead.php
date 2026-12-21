@@ -91,6 +91,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             crm_aviso($ativa ? 'Link da proposta reativado.' : 'Link da proposta desativado.');
         }
         $volta .= '#proposta';
+    } elseif ($acao === 'onboarding_salvar') {
+        $nova = crm_onboarding_do_lead($id) === null;
+        crm_onboarding_salvar($id, crm_onboarding_campos($_POST), $usuario['usuario']);
+        $db->prepare('UPDATE leads SET atualizado_em = ? WHERE id = ?')->execute([crm_agora(), $id]);
+        crm_aviso($nova ? 'Onboarding gerado. Abra para apresentar ou envie o link ao cliente.' : 'Onboarding atualizado. O link continua o mesmo.');
+        $volta .= '#onboarding';
+    } elseif ($acao === 'onboarding_link') {
+        if (crm_onboarding_do_lead($id)) {
+            crm_onboarding_novo_link($id, $usuario['usuario']);
+            crm_aviso('Link novo gerado. O link antigo não abre mais.');
+        }
+        $volta .= '#onboarding';
+    } elseif ($acao === 'onboarding_ativa') {
+        if (crm_onboarding_do_lead($id)) {
+            $ativa = ($_POST['ativa'] ?? '') === '1';
+            crm_onboarding_ativar($id, $ativa, $usuario['usuario']);
+            crm_aviso($ativa ? 'Link do onboarding reativado.' : 'Link do onboarding desativado.');
+        }
+        $volta .= '#onboarding';
     } elseif ($acao === 'nao_visto') {
         $db->prepare('UPDATE leads SET visto_em = NULL WHERE id = ?')->execute([$id]);
         /* Neste navegador ele não é remarcado sozinho: fica esperando o sócio ver */
@@ -152,6 +171,15 @@ $pv = $proposta ?: crm_proposta_sugestao($lead);
 $propUrl = $proposta ? crm_proposta_url($proposta['token']) : '';
 $propMsg = $proposta ? "Olá, {$primeiroNome}! Como combinamos, aqui está a proposta da J.P.Growth para a {$lead['empresa']}: {$propUrl}" : '';
 $secoesProposta = count(CRM_PROPOSTA_SECOES);
+
+/* Onboarding: mesmo esquema, mais o que já foi marcado na página */
+$onboarding = crm_onboarding_do_lead($id);
+$ov = $onboarding ?: crm_onboarding_sugestao($lead, $proposta);
+$onbUrl = $onboarding ? crm_onboarding_url($onboarding['token']) : '';
+$onbMsg = $onboarding ? "Olá, {$primeiroNome}! Aqui está a página do onboarding da {$ov['empresa']} com a J.P.Growth, com a lista de acessos para liberar: {$onbUrl}" : '';
+$onbMarcas = $onboarding ? crm_onboarding_marcas($onboarding) : null;
+$onbFaltam = $onboarding ? array_diff_key(CRM_ONBOARDING_ACESSOS, $onbMarcas['ac']) : [];
+$onbTotal = count(CRM_ONBOARDING_ACESSOS);
 
 crm_topo($lead['nome'], $usuario);
 ?>
@@ -400,6 +428,98 @@ crm_topo($lead['nome'], $usuario);
           <?php endif; ?>
           <a class="linkbtn" href="proposta-generica.php?abrir=1" target="_blank" rel="noopener noreferrer">Abrir a versão genérica</a>
           <a class="linkbtn" href="proposta-generica.php">Link da genérica</a>
+        </div>
+      </section>
+
+      <section class="cartao proposta-cartao" id="onboarding">
+        <h2>Onboarding</h2>
+        <?php if (crm_config('onboarding_email') === ''): ?>
+          <p class="prop-off">Falta o e-mail que recebe os acessos. <a href="integracoes.php#onboarding">Preencher em Integrações</a> antes de enviar ao cliente.</p>
+        <?php endif; ?>
+        <?php if ($onboarding): ?>
+          <?php if ((int) $onboarding['ativa'] === 1): ?>
+            <div class="prop-link">
+              <code><?= h($onbUrl) ?></code>
+              <button type="button" class="btn btn-claro" data-copiar="<?= h($onbUrl) ?>">Copiar link</button>
+            </div>
+            <div class="prop-acoes">
+              <a class="btn btn-primario" href="<?= h(crm_onboarding_url($onboarding['token'], true)) ?>" target="_blank" rel="noopener noreferrer">Abrir para apresentar</a>
+              <a class="btn btn-claro" href="<?= h(crm_link_whatsapp($lead['whatsapp'], $onbMsg)) ?>" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+            </div>
+          <?php else: ?>
+            <p class="prop-off">Link desativado: quem abrir vê "onboarding não encontrado".</p>
+          <?php endif; ?>
+
+          <h3 class="sub">Acessos liberados: <?= $onbTotal - count($onbFaltam) ?> de <?= $onbTotal ?></h3>
+          <progress class="prop-progresso" max="<?= $onbTotal ?>" value="<?= $onbTotal - count($onbFaltam) ?>"></progress>
+          <p class="prop-nao-abriu"><?= $onbFaltam ? 'Faltam: ' . h(implode(', ', $onbFaltam)) . '.' : 'Tudo marcado como liberado.' ?></p>
+          <dl class="mini-dados prop-leitura">
+            <?php foreach (CRM_ONBOARDING_CADERNOS as $chave => $info): ?>
+              <div><dt>Conversado: <?= h($info[0]) ?></dt><dd><?= count($onbMarcas['cad'][$chave] ?? []) ?> de <?= (int) $info[1] ?></dd></div>
+            <?php endforeach; ?>
+            <?php foreach (CRM_ONBOARDING_NUMEROS as $chave => $rotulo): if (!isset($onbMarcas['numeros'][$chave])) { continue; }
+                $n = (float) $onbMarcas['numeros'][$chave];
+                $pct = $chave === 'fechamento' || $chave === 'qualificacao'; ?>
+              <div><dt><?= h($rotulo) ?></dt><dd><?= $pct ? h(str_replace('.', ',', (string) round($n, 1))) . '%' : 'R$ ' . number_format($n, floor($n) == $n ? 0 : 2, ',', '.') ?></dd></div>
+            <?php endforeach; ?>
+            <?php if ((int) $onboarding['visitas'] > 0): ?>
+              <div><dt>Aberturas do cliente</dt><dd><?= (int) $onboarding['visitas'] ?></dd></div>
+              <div><dt>Última vez</dt><dd><?= h(crm_tempo_relativo((string) $onboarding['ultima_visita'])) ?></dd></div>
+            <?php endif; ?>
+          </dl>
+          <?php if ((int) $onboarding['visitas'] === 0): ?>
+            <p class="prop-nao-abriu">O cliente ainda não abriu o link. Aberturas pelo "Abrir para apresentar" não contam, mas o que for marcado nela fica salvo.</p>
+          <?php endif; ?>
+        <?php else: ?>
+          <p class="prop-intro">Gere a página da reunião de início deste cliente. Os acessos, os temas conversados e os números marcados nela aparecem aqui.</p>
+        <?php endif; ?>
+
+        <details class="prop-editar"<?= !$onboarding && $lead['status'] === 'ganho' ? ' open' : '' ?>>
+          <summary><?= $onboarding ? 'Editar os dados do onboarding' : 'Montar o onboarding' ?></summary>
+          <form method="post" class="form prop-form">
+            <?= crm_csrf_campo() ?>
+            <input type="hidden" name="acao" value="onboarding_salvar"><input type="hidden" name="id" value="<?= (int) $id ?>">
+            <div class="duas">
+              <label>Nome de quem recebe<input name="nome" maxlength="60" value="<?= h($ov['nome']) ?>"></label>
+              <label>Empresa<input name="empresa" maxlength="120" value="<?= h($ov['empresa']) ?>"></label>
+            </div>
+            <div class="duas">
+              <label>Data da reunião de início<input type="date" name="data_reuniao" value="<?= h($ov['data_reuniao']) ?>"></label>
+              <label>Apresentação do diagnóstico<input type="date" name="data_diagnostico" value="<?= h($ov['data_diagnostico']) ?>"></label>
+            </div>
+            <label>Prazo para liberar os acessos<input name="prazo_acessos" maxlength="40" value="<?= h($ov['prazo_acessos']) ?>"></label>
+            <fieldset class="prop-grupo">
+              <legend>Quem é quem no cliente <span class="dica">vazio aparece como "definir hoje"</span></legend>
+              <div class="duas">
+                <label>Decisor<input name="decisor" maxlength="80" value="<?= h($ov['decisor']) ?>"></label>
+                <label>Ponto focal<input name="ponto_focal" maxlength="80" value="<?= h($ov['ponto_focal']) ?>"></label>
+              </div>
+              <div class="duas">
+                <label>Aprova os criativos<input name="aprova_criativos" maxlength="80" value="<?= h($ov['aprova_criativos']) ?>"></label>
+                <label>Atende os contatos<input name="atende_leads" maxlength="80" value="<?= h($ov['atende_leads']) ?>"></label>
+              </div>
+              <label>Financeiro<input name="financeiro" maxlength="80" value="<?= h($ov['financeiro']) ?>"></label>
+            </fieldset>
+            <p class="dica">Sem data do diagnóstico, a página mostra "Semana 2".</p>
+            <button type="submit" class="btn btn-escuro"><?= $onboarding ? 'Salvar alterações' : 'Gerar onboarding' ?></button>
+          </form>
+        </details>
+
+        <div class="prop-rodape">
+          <?php if ($onboarding): ?>
+            <form method="post" data-confirmar="Gerar um link novo? O link que o cliente já recebeu vai parar de funcionar.">
+              <?= crm_csrf_campo() ?>
+              <input type="hidden" name="acao" value="onboarding_link"><input type="hidden" name="id" value="<?= (int) $id ?>">
+              <button type="submit" class="linkbtn">Gerar link novo</button>
+            </form>
+            <form method="post">
+              <?= crm_csrf_campo() ?>
+              <input type="hidden" name="acao" value="onboarding_ativa"><input type="hidden" name="id" value="<?= (int) $id ?>">
+              <input type="hidden" name="ativa" value="<?= (int) $onboarding['ativa'] === 1 ? '0' : '1' ?>">
+              <button type="submit" class="linkbtn"><?= (int) $onboarding['ativa'] === 1 ? 'Desativar link' : 'Reativar link' ?></button>
+            </form>
+          <?php endif; ?>
+          <a class="linkbtn" href="onboarding-exemplo.php" target="_blank" rel="noopener noreferrer">Ver o modelo de exemplo</a>
         </div>
       </section>
 
