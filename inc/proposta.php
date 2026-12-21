@@ -107,7 +107,7 @@ function crm_proposta_sugestao(array $lead): array
         'desafio_curto'  => CRM_PROPOSTA_DESAFIO_FALA[$lead['desafio']] ?? '',
         'caso'           => CRM_PROPOSTA_CASO_SEGMENTO[$lead['segmento']] ?? 'captacao',
         'assessoria'     => 4000,
-        'verba_minima'   => 4000,
+        'verba_minima'   => 2000,
         'prazo_contrato' => '5 dias úteis',
     ];
 }
@@ -136,7 +136,7 @@ function crm_proposta_campos(array $post): array
         'desafio_curto'  => rtrim(crm_texto($post['desafio_curto'] ?? '', 140), '. '),
         'caso'           => isset(CRM_PROPOSTA_CASOS[$caso]) ? $caso : 'captacao',
         'assessoria'     => $reais($post['assessoria'] ?? '', 4000),
-        'verba_minima'   => $reais($post['verba_minima'] ?? '', 4000),
+        'verba_minima'   => $reais($post['verba_minima'] ?? '', 2000),
         'prazo_contrato' => crm_texto($post['prazo_contrato'] ?? '', 40) ?: '5 dias úteis',
     ];
 }
@@ -333,7 +333,7 @@ function crm_proposta_geral(): array
         'ativa'          => crm_config('proposta_geral_ativa', '1') === '1',
         'caso'           => crm_config('proposta_geral_caso', 'educacao-pos'),
         'assessoria'     => (int) crm_config('proposta_geral_assessoria', '4000'),
-        'verba_minima'   => (int) crm_config('proposta_geral_verba', '4000'),
+        'verba_minima'   => (int) crm_config('proposta_geral_verba', '2000'),
         'prazo_contrato' => crm_config('proposta_geral_prazo', '5 dias úteis'),
         'visitas'        => (int) crm_config('proposta_geral_visitas', '0'),
         'ultima_visita'  => crm_config('proposta_geral_ultima'),

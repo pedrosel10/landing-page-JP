@@ -728,8 +728,8 @@ main{padding-top:var(--hdr);overflow-x:clip}
         <p class="mono">J.P.Growth</p>
         <h3 class="h3">Os sócios <em>dentro da operação.</em></h3>
         <div class="duo">
-          <figure class="polaroid" style="--r:-2.5deg"><i class="fita"></i><img src="../fotos/socio-01.webp" alt="João Paulo B. Ferreira" loading="lazy" width="1086" height="1448"><figcaption class="hand tinta">João Paulo<small>estratégia &amp; números</small></figcaption></figure>
-          <figure class="polaroid" style="--r:2deg"><i class="fita"></i><img src="../fotos/socio-02.webp" alt="Pedro Selestrim" loading="lazy" width="1086" height="1448"><figcaption class="hand tinta">Pedro<small>marca &amp; criativos</small></figcaption></figure>
+          <figure class="polaroid" style="--r:-2.5deg"><i class="fita"></i><img src="../fotos/socio-02.webp" alt="João Paulo B. Ferreira" loading="lazy" width="1086" height="1448"><figcaption class="hand tinta">João Paulo<small>estratégia &amp; números</small></figcaption></figure>
+          <figure class="polaroid" style="--r:2deg"><i class="fita"></i><img src="../fotos/socio-01.webp" alt="Pedro Selestrim" loading="lazy" width="1086" height="1448"><figcaption class="hand tinta">Pedro<small>marca &amp; criativos</small></figcaption></figure>
         </div>
         <ul class="nossos">
           <li><b>João Paulo</b>plano, campanhas, verba e relatório.</li>

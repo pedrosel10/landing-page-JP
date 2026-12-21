@@ -85,12 +85,14 @@ const CRM_INVESTIMENTO = [
     'nunca'       => 'Nunca investiu em anúncios',
     'parou'       => 'Já investiu, mas está parado',
     'nao-investe' => 'Ainda não investe em anúncios',
-    'ate-2500'    => 'Até R$ 2.500 em anúncios',
-    '2500-5k'     => 'R$ 2.500 a 5 mil em anúncios',
+    'ate-2k'      => 'Menos de R$ 2 mil em anúncios',
+    '2-5k'        => 'R$ 2 a 5 mil em anúncios',
     '5-10k'       => 'R$ 5 a 10 mil em anúncios',
     '10-20k'      => 'R$ 10 a 20 mil em anúncios',
     '20-50k'      => 'R$ 20 a 50 mil em anúncios',
     '50k+'        => 'Mais de R$ 50 mil em anúncios',
+    'ate-2500'    => 'Até R$ 2.500 em anúncios',
+    '2500-5k'     => 'R$ 2.500 a 5 mil em anúncios',
     'ate-5k'      => 'Menos de R$ 5 mil em anúncios',
     '20-40k'      => 'R$ 20 a 40 mil em anúncios',
     '40-80k'      => 'R$ 40 a 80 mil em anúncios',
@@ -104,7 +106,9 @@ const CRM_INVESTIMENTO = [
     '3-5k'        => 'R$ 3.000 – 5.000 (marketing, formulário antigo)',
     '5k+'         => 'Acima de R$ 5.000 (marketing, formulário antigo)',
 ];
-const CRM_INVESTIMENTO_FORMULARIO = ['nunca', 'parou', 'ate-2500', '2500-5k', '5-10k', '10-20k', '20-50k', '50k+'];
+/* 'ate-2500' e '2500-5k' saíram do formulário em 12/2026, mas continuam aceitas:
+   quem estava com a página aberta na troca não perde o envio. */
+const CRM_INVESTIMENTO_FORMULARIO = ['nunca', 'parou', 'ate-2k', '2-5k', '5-10k', '10-20k', '20-50k', '50k+', 'ate-2500', '2500-5k'];
 
 const CRM_CARGO = [
     'socio'     => 'Sócio ou dono',

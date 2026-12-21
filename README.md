@@ -27,9 +27,9 @@ relevante e constante e de um bom atendimento, e topa pagar cerca de R$ 4 mil po
 
 | Nível | Quando |
 |---|---|
-| **Desqualificado** | Critério eliminatório: fatura até R$ 50 mil; assessoria "não cabe no orçamento"; nunca investiu em tráfego (ou investe até R$ 2.500) e fatura menos de R$ 100 mil; nunca investiu e não tem quem atenda os leads. |
+| **Desqualificado** | Critério eliminatório: fatura até R$ 50 mil; assessoria "não cabe no orçamento"; nunca investiu em tráfego (ou investe menos de R$ 2 mil) e fatura menos de R$ 100 mil; nunca investiu e não tem quem atenda os leads. |
 | **Lead** | Parcialmente qualificado: não foi eliminado, mas falta algum critério (ex.: fatura R$ 50 a 100 mil, quer começar daqui a meses, o dono atende quando dá). |
-| **MQL** | O formulário cumpre os 5 critérios: fatura R$ 100 mil+, já investe ou investiu, verba de R$ 2.500+ (ou anúncios parados), tem quem atenda os leads e quer começar agora. Vai para a Meta como evento MQL. |
+| **MQL** | O formulário cumpre os 5 critérios: fatura R$ 100 mil+, já investe ou investiu, verba de R$ 2 mil+ (ou anúncios parados), tem quem atenda os leads e quer começar agora. Vai para a Meta como evento MQL. |
 | **SQL** | Confirmado na conversa: aceita o investimento, fala com quem decide, vai manter verba constante e tem atendimento pronto (os 4 obrigatórios), mais dor clara ou começo em até 60 dias. Vale mesmo que o formulário tenha dado outro nível. |
 
 A ficha do lead mostra a escada, os 5 critérios do perfil ideal (✓, ~ ou ✕) e por que

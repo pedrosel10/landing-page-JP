@@ -15,7 +15,7 @@ crm_proposta_mostrar([
     'empresa'        => 'Clínica Aurora',
     'segmento'       => 'Clínica / saúde',
     'faturamento'    => 'R$ 200 a 500 mil',
-    'verba_atual'    => 'R$ 2.500 a 5 mil',
+    'verba_atual'    => 'R$ 2 a 5 mil',
     'atendimento'    => 'Pessoa ou equipe dedicada, sem processo definido',
     'desafio'        => 'Gero leads, mas as vendas não acompanham',
     'desafio_curto'  => 'os leads chegam, mas as vendas não acompanham',
@@ -28,7 +28,7 @@ crm_proposta_mostrar([
     'data'           => crm_data_extenso(null),
     'prazo_contrato' => '5 dias úteis',
     'assessoria'     => 4000,
-    'verba_minima'   => 4000,
+    'verba_minima'   => 2000,
     'whatsapp'       => CRM_PROPOSTA_WHATSAPP,
     'rastreio'       => null,
 ], 'Modelo de proposta · J.P.Growth');

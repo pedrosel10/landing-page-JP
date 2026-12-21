@@ -1169,8 +1169,8 @@ input[type=range]:focus-visible{outline:2px solid var(--wine);outline-offset:4px
 <section class="sec" id="socios" data-nome="Quem conduz">
   <div class="wrap pad socios">
     <div class="socios-fotos">
-      <figure class="polaroid rv" style="--r:-3.5deg"><i class="fita"></i><img src="../fotos/socio-01.webp" alt="João Paulo B. Ferreira" loading="lazy" width="1086" height="1448"><figcaption class="hand tinta">João Paulo<small>estratégia &amp; números</small></figcaption></figure>
-      <figure class="polaroid rv" style="--r:3deg;--d:.15s"><i class="fita"></i><img src="../fotos/socio-02.webp" alt="Pedro Selestrim" loading="lazy" width="1086" height="1448"><figcaption class="hand tinta">Pedro<small>marca &amp; criativos</small></figcaption></figure>
+      <figure class="polaroid rv" style="--r:-3.5deg"><i class="fita"></i><img src="../fotos/socio-02.webp" alt="João Paulo B. Ferreira" loading="lazy" width="1086" height="1448"><figcaption class="hand tinta">João Paulo<small>estratégia &amp; números</small></figcaption></figure>
+      <figure class="polaroid rv" style="--r:3deg;--d:.15s"><i class="fita"></i><img src="../fotos/socio-01.webp" alt="Pedro Selestrim" loading="lazy" width="1086" height="1448"><figcaption class="hand tinta">Pedro<small>marca &amp; criativos</small></figcaption></figure>
     </div>
     <div class="socios-txt">
       <p class="eyebrow">Quem conduz a operação</p>
@@ -1263,12 +1263,12 @@ input[type=range]:focus-visible{outline:2px solid var(--wine);outline-offset:4px
       <article class="inv-card verba rv" style="--d:.1s">
         <p class="mono">Verba de anúncios</p>
         <p class="de">a partir de</p>
-        <p class="valor" id="vVerbaMin" style="margin-top:-4px">R$ 4.000<small>/mês</small></p>
+        <p class="valor" id="vVerbaMin" style="margin-top:-4px">R$ 2.000<small>/mês</small></p>
         <p>Vai direto para Meta e Google, em nome da sua empresa. Sem teto: você decide a velocidade.</p>
       </article>
       <article class="inv-card total rv" style="--d:.2s">
         <p class="mono">Para começar</p>
-        <p class="valor" id="vTotal">R$ 8 mil<small style="color:rgba(246,241,234,.7)">/mês</small></p>
+        <p class="valor" id="vTotal">R$ 6 mil<small style="color:rgba(246,241,234,.7)">/mês</small></p>
         <div class="barra"><span>Time</span><span>Anúncios</span></div>
       </article>
     </div>
@@ -1276,21 +1276,21 @@ input[type=range]:focus-visible{outline:2px solid var(--wine);outline-offset:4px
       <div class="ritmo-esq">
         <p class="eyebrow">Você escolhe a velocidade</p>
         <h3 class="h3">Quanto mais verba, <em>mais rápido a gente aprende.</em></h3>
-        <label for="verba">Verba por mês <output id="verbaOut" for="verba">R$ 4.000</output></label>
-        <input type="range" id="verba" min="4000" max="20000" step="500" value="4000" aria-describedby="nivelDesc">
-        <div class="escala"><span>R$ 4 mil</span><span>R$ 10 mil</span><span>R$ 20 mil+</span></div>
+        <label for="verba">Verba por mês <output id="verbaOut" for="verba">R$ 2.000</output></label>
+        <input type="range" id="verba" min="2000" max="20000" step="500" value="2000" aria-describedby="nivelDesc">
+        <div class="escala"><span id="escMin">R$ 2 mil</span><span id="escMeio">R$ 11 mil</span><span>R$ 20 mil+</span></div>
       </div>
       <div class="ritmo-dir">
         <div class="nivel-top"><p class="nivel-nome" id="nivelNome">Começar</p><div class="medidor" id="medidor"><i class="on"></i><i></i><i></i></div></div>
         <p class="nivel-desc" id="nivelDesc">Um canal principal (Meta ou Google, conforme o negócio). Foco em validar oferta e criativo.</p>
         <div class="conta-mes">
-          <div><span class="mono">Investimento do mês</span><b id="contaTotal">R$ 8.000</b></div>
-          <small id="contaQuebra">R$ 4.000 time + R$ 4.000 anúncios</small>
+          <div><span class="mono">Investimento do mês</span><b id="contaTotal">R$ 6.000</b></div>
+          <small id="contaQuebra">R$ 4.000 time + R$ 2.000 anúncios</small>
         </div>
       </div>
     </div>
     <details class="porque">
-      <summary>Por que no mínimo R$ 4 mil de verba?</summary>
+      <summary><span>Por que no mínimo <span id="porqueMin">R$ 2 mil</span> de verba?</span></summary>
       <p>Abaixo disso, as campanhas geram poucos dados por semana, o algoritmo aprende devagar e cada teste demora demais para dar resposta. Você pagaria a assessoria por meses sem saber o que funciona. Preferimos começar certo a começar barato. Para ter uma ideia: um cliente de e-commerce investiu R$ 5,8 mil num mês e vendeu R$ 97 mil.</p>
     </details>
   </div>
@@ -1701,10 +1701,14 @@ const FRENTES = [
     const r = $('#verba'); if (!r) return;
     const out = $('#verbaOut'), nome = $('#nivelNome'), desc = $('#nivelDesc'), med = $$('#medidor i'), tot = $('#contaTotal'), qb = $('#contaQuebra');
     const A = PROPOSTA.assessoria, VMIN = PROPOSTA.verba_minima;
-    r.min = VMIN;
+    const mil = n => 'R$ ' + (n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil';
+    r.min = VMIN; r.value = VMIN;
+    $('#escMin').textContent = $('#porqueMin').textContent = mil(VMIN);
+    $('#escMeio').textContent = mil((VMIN + +r.max) / 2);
     $('#vAssessoria').firstChild.textContent = reais(A);
     $('#vVerbaMin').firstChild.textContent = reais(VMIN);
     $('#vTotal').firstChild.textContent = 'R$ ' + ((A + VMIN) / 1000).toLocaleString('pt-BR') + ' mil';
+    const partes = $$('.barra span'); partes[0].style.flexGrow = A; partes[1].style.flexGrow = VMIN;
     const NIVEIS = [
       [10000, 'Escalar', 'Mais públicos, mais praças e escala no que já provou que vende.', 3],
       [6000, 'Acelerar', 'Meta e Google trabalhando juntos. Mais testes por mês e remarketing para quem já visitou.', 2],

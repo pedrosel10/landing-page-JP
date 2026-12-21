@@ -48,7 +48,7 @@ const CRM_MOTIVOS_PERDA = [
 const CRM_CRITERIOS_SQL = [
     'qual_orcamento' => ['Aceita o investimento', 'Topa pagar cerca de R$ 4 mil por mês pela assessoria, além da verba de anúncios.', true],
     'qual_decisor'   => ['Fala com quem decide', 'É dono, sócio ou quem aprova a contratação.', true],
-    'qual_verba'     => ['Verba relevante e constante', 'Vai manter pelo menos R$ 2.500 a R$ 3 mil por mês em anúncios, todo mês.', true],
+    'qual_verba'     => ['Verba relevante e constante', 'Vai manter pelo menos R$ 2 mil por mês em anúncios, todo mês.', true],
     'qual_operacao'  => ['Atendimento pronto', 'Tem quem responda os leads rápido e faça follow-up, ou topa estruturar isso.', true],
     'qual_dor'       => ['Dor clara', 'Tem um problema concreto que a assessoria resolve.', false],
     'qual_momento'   => ['Quer começar logo', 'Pretende começar em até 60 dias.', false],
@@ -75,9 +75,9 @@ const CRM_QUALIFICACAO_DICA = [
    O nível (desqualificado, lead ou MQL) vem dos critérios do perfil ideal, não da soma. */
 const CRM_PONTOS_FATURAMENTO = ['ate-50k' => 0, '50-100k' => 10, '100-200k' => 18, '200-500k' => 22, '500k-1mi' => 25, '1-5mi' => 25, '5mi+' => 25];
 const CRM_FATURAMENTO_MINIMO = ['100-200k', '200-500k', '500k-1mi', '1-5mi', '5mi+'];
-const CRM_PONTOS_VERBA = ['nunca' => 0, 'nao-investe' => 0, 'parou' => 10, 'ate-2500' => 8, '2500-5k' => 15, '5-10k' => 18, '10-20k' => 20, '20-50k' => 20, '50k+' => 20];
+const CRM_PONTOS_VERBA = ['nunca' => 0, 'nao-investe' => 0, 'parou' => 10, 'ate-2k' => 8, '2-5k' => 15, 'ate-2500' => 8, '2500-5k' => 15, '5-10k' => 18, '10-20k' => 20, '20-50k' => 20, '50k+' => 20];
 const CRM_VERBA_NUNCA = ['nunca', 'nao-investe']; // "nao-investe": formulário de 24 a 27/10, tratado como nunca
-const CRM_VERBA_RELEVANTE = ['2500-5k', '5-10k', '10-20k', '20-50k', '50k+'];
+const CRM_VERBA_RELEVANTE = ['2-5k', '2500-5k', '5-10k', '10-20k', '20-50k', '50k+'];
 const CRM_PONTOS_ENCAIXE = ['agora' => 15, 'depois' => 7, 'nao-cabe' => 0];
 const CRM_PONTOS_ATENDIMENTO = ['processo' => 12, 'equipe' => 9, 'dono' => 5, 'ninguem' => 0];
 const CRM_PONTOS_CARGO = ['socio' => 7, 'diretor' => 5, 'marketing' => 3, 'outro' => 1];
@@ -150,8 +150,10 @@ function crm_perfil_ideal(array $lead): array
         $v = ['ok', ''];
     } elseif ($inv === 'parou') {
         $v = ['parcial', 'está com os anúncios parados (confirme na conversa quanto investia)'];
-    } elseif ($inv === 'ate-2500') {
-        $v = ['parcial', 'investe menos de R$ 2.500 por mês'];
+    } elseif ($inv === 'ate-2k') {
+        $v = ['parcial', 'investe menos de R$ 2 mil por mês'];
+    } elseif ($inv === 'ate-2500') { // faixa antiga: pode estar acima ou abaixo de R$ 2 mil
+        $v = ['parcial', 'respondeu até R$ 2.500 por mês (confirme se chega a R$ 2 mil)'];
     } else {
         $v = ['nao', ''];
     }
@@ -177,7 +179,7 @@ function crm_perfil_ideal(array $lead): array
     return [
         'faturamento' => ['Fatura R$ 100 mil+ por mês', $f[0], $resp(CRM_FATURAMENTO, $fat), $f[1]],
         'trafego'     => ['Já investe ou já investiu em tráfego', $nunca ? 'nao' : 'ok', $resp(CRM_INVESTIMENTO, $inv), $nunca ? 'nunca investiu em tráfego' : ''],
-        'verba'       => ['Verba de R$ 2.500+ por mês em anúncios', $v[0], $resp(CRM_INVESTIMENTO, $inv), $v[1]],
+        'verba'       => ['Verba de R$ 2 mil+ por mês em anúncios', $v[0], $resp(CRM_INVESTIMENTO, $inv), $v[1]],
         'atendimento' => ['Tem quem atenda os leads', $a[0], $atd === '' ? 'pergunta criada depois deste lead' : $resp(CRM_ATENDIMENTO, $atd), $a[1]],
         'preco'       => ['Topa a assessoria de R$ 4 mil+ por mês', $e[0], $resp(CRM_ENCAIXE, $enc), $e[1]],
     ];
@@ -196,6 +198,7 @@ function crm_nivel_formulario(array $lead, array $perfil): array
         [$fat === 'ate-50k', 'fatura até R$ 50 mil por mês'],
         [($lead['encaixe'] ?? '') === 'nao-cabe', 'disse que a assessoria ainda não cabe no orçamento'],
         [$nunca && !$fatOk, 'nunca investiu em tráfego e fatura menos de R$ 100 mil'],
+        [$inv === 'ate-2k' && !$fatOk, 'investe menos de R$ 2 mil e fatura menos de R$ 100 mil'],
         [$inv === 'ate-2500' && !$fatOk, 'investe até R$ 2.500 e fatura menos de R$ 100 mil'],
         [$nunca && ($lead['atendimento'] ?? '') === 'ninguem', 'nunca investiu em tráfego e não tem quem atenda os leads'],
     ];
