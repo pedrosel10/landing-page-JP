@@ -1,5 +1,15 @@
 /* CRM J.P.Growth: comportamentos do painel */
 
+/* Libera as transições só depois que a página e os estilos carregaram */
+(function () {
+  function pronto() {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { document.documentElement.classList.add('pronto'); });
+    });
+  }
+  if (document.readyState === 'complete') { pronto(); } else { window.addEventListener('load', pronto); }
+})();
+
 /* Pede confirmação antes de ações destrutivas (ex.: excluir lead) */
 document.addEventListener('submit', function (evento) {
   var form = evento.target;

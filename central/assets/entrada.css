@@ -13,6 +13,8 @@
 .entrada .form{gap:26px;margin-top:clamp(30px,5.2vh,56px)}
 .entrada .form label{gap:0;font-size:14px;font-weight:400}
 .entrada input{min-height:54px;padding:6px 0 8px;border:0;border-bottom:1px solid rgba(232,227,218,.42);border-radius:0;background:linear-gradient(90deg,var(--pessego),var(--rosa)) 0 100%/0 2px no-repeat;color:var(--tinta);font-size:21px;letter-spacing:-.01em;caret-color:var(--pessego);transition:background-size .35s cubic-bezier(.2,.7,.2,1),border-color .18s}
+/* bolinhas da senha com a fonte do sistema: no Safari viravam quadradinhos quando a fonte demorava */
+.entrada input[type="password"]{font-family:-apple-system,system-ui,sans-serif}
 .entrada input:hover{border-bottom-color:rgba(232,227,218,.75)}
 .entrada input:focus{border-bottom-color:transparent;box-shadow:none;background-size:100% 2px}
 .entrada input:-webkit-autofill{-webkit-text-fill-color:var(--tinta);-webkit-box-shadow:0 0 0 100px var(--noite) inset;caret-color:var(--pessego)}

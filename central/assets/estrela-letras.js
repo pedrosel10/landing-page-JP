@@ -24,7 +24,7 @@
   var ultima = '';
   var nome = document.querySelector('.capa-nome'), marca = null, placa, corpo, manchas, nx0, ny0;
   var vistas, W, H, dpr, cw, ch, cols, linhas, atlas, sorte, ordem = [], ini = [];
-  var texto = '';
+  var texto = '', fonteOk = false, medidoEm = 0;
   TIPOS.forEach(function (t) { ini.push(texto.length); ordem.push(t.length); texto += t; });
 
   /* Pétala da marca: ponta no centro, 11,8 graus de cada lado, fechada por um círculo */
@@ -58,11 +58,11 @@
   /* muda quando a janela, o zoom ou a posição do nome mudam */
   function medida() {
     var n = nome ? nome.getBoundingClientRect() : { left: 0, width: 0 }, t = tela.getBoundingClientRect();
-    return [tela.clientWidth, tela.clientHeight, tela.parentNode.clientHeight, Math.round(n.width), Math.round(t.left - n.left), window.devicePixelRatio].join();
+    return [tela.clientWidth, tela.clientHeight, tela.parentNode.clientHeight, Math.round(n.width), Math.round(t.left - n.left), window.devicePixelRatio, fonteOk].join();
   }
 
   function medir() {
-    ultima = medida();
+    ultima = medida(); medidoEm = Date.now();
     var fonte, g, n, i;
     W = tela.clientWidth; H = tela.clientHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -98,7 +98,7 @@
     /* o corpo quase preto, um pouco mais claro perto da estrela */
     g.drawImage(marca, 0, 0, w, h); g.globalCompositeOperation = 'source-in';
     luz = g.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 0.86);
-    luz.addColorStop(0, '#3A2020'); luz.addColorStop(0.5, '#231817'); luz.addColorStop(1, '#171110');
+    luz.addColorStop(0, '#140A09'); luz.addColorStop(0.5, '#0D0706'); luz.addColorStop(1, '#090504');
     g.fillStyle = luz; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
     /* filete de luz só na quina de baixo, virada para a estrela */
     borda = folha(w, h); k = borda.getContext('2d');
@@ -196,15 +196,29 @@
     cancelAnimationFrame(id);
     if (!parado && naTela && !document.hidden) { id = requestAnimationFrame(laco); }
   }
+  var espera = 0;
+  function conferir() {
+    clearTimeout(espera);
+    if (medida() === ultima) { return; }
+    /* a primeira mudança é redesenhada na hora, antes de aparecer; ao arrastar a janela, espera parar */
+    if (Date.now() - medidoEm > 150) { medir(); quadro(seg); } else { espera = setTimeout(conferir, 160); }
+  }
+  function pedirFonte() {
+    return document.fonts.load('500 20px "JetBrains Mono"').then(function (f) { fonteOk = f.length > 0; }, function () {});
+  }
   function comecar() {
     medir(); quadro(seg); ligar();
-    var espera = 0;
-    window.addEventListener('resize', function () {
-      clearTimeout(espera);
-      espera = setTimeout(function () {
-        if (medida() !== ultima) { medir(); quadro(seg); }
-      }, 120);
-    });
+    tela.classList.add('surgir'); if (nome) { nome.classList.add('surgir'); }
+    /* o Safari pode rodar este arquivo antes de o estilo chegar: a caixa ainda tem o tamanho padrão
+       do canvas e a fonte ainda não existe. Por isso a medida é refeita quando a caixa ou a fonte mudam */
+    if (window.ResizeObserver) {
+      var vigia = new ResizeObserver(conferir);
+      vigia.observe(tela); vigia.observe(tela.parentNode);
+      if (nome) { vigia.observe(nome); }
+    }
+    window.addEventListener('resize', conferir);
+    var depois = function () { conferir(); if (!fonteOk && document.fonts && document.fonts.load) { pedirFonte().then(conferir); } };
+    if (document.readyState === 'complete') { depois(); } else { window.addEventListener('load', depois); }
     document.addEventListener('visibilitychange', ligar);
     /* fora da tela, para de desenhar */
     if (window.IntersectionObserver) {
@@ -213,7 +227,7 @@
   }
   function esperarFonte() {
     if (document.fonts && document.fonts.load) {
-      document.fonts.load('500 20px "JetBrains Mono"').then(comecar, comecar);
+      pedirFonte().then(comecar);
     } else { comecar(); }
   }
   if (nome) {

@@ -43,5 +43,5 @@ if ($r['reuniao']) {
         <li class="<?= h($classe) ?>"><?php if ($c[0] !== ''): ?><a href="<?= h($c[0]) ?>"><?= $dentro ?><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16.5"/><path d="M11.5 17h11m-4.6-4.6 4.6 4.6-4.6 4.6"/></svg></a><?php else: ?><div><?= $dentro ?></div><?php endif; ?></li>
       <?php endforeach; ?>
     </ul>
-    <script src="assets/estrela-letras.js?v=3" defer></script>
+    <script src="assets/estrela-letras.js?v=4" defer></script>
   </section>
