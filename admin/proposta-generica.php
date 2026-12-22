@@ -8,8 +8,7 @@ require __DIR__ . '/../inc/crm.php';
    não conta abertura e funciona mesmo com o link desativado */
 if (isset($_GET['abrir'])) {
     if (!crm_usuario_logado()) {
-        header('Location: login.php');
-        exit;
+        crm_ir_para_login();
     }
     $dados = crm_proposta_geral_dados(crm_proposta_geral());
     $dados['rastreio'] = null;

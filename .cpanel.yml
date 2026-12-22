@@ -26,6 +26,10 @@ deployment:
     # Onboarding do cliente (/jp/onboarding/?t=CÓDIGO): mesmo esquema da proposta
     - /bin/mkdir -p ${DEPLOYPATH}onboarding
     - /bin/cp onboarding/index.php ${DEPLOYPATH}onboarding/
+    # Central (/jp/central): página interna com o login único. O admin/ usa as imagens dela.
+    # Primeiro os arquivos novos de que o inc/crm.php depende, para o formulário não falhar durante a cópia
+    - /bin/cp -R central $DEPLOYPATH
+    - /bin/cp inc/central.php inc/central-capa.php inc/central-listas.php inc/central-mes.php inc/rodape.php ${DEPLOYPATH}inc/
     # CRM: código apenas (inc/ inclui o .htaccess que bloqueia acesso direto)
     - /bin/cp -R inc $DEPLOYPATH
     - /bin/cp -R api $DEPLOYPATH

@@ -1,0 +1,50 @@
+/* ---------- entrada (login): formulário no preto à esquerda, painel de luz à direita */
+.entrada{--margem:14px;--borda:clamp(22px,3.4vw,56px);display:grid;grid-template-columns:minmax(440px,41fr) 59fr;min-height:100vh;min-height:100svh}
+
+/* Lado do formulário: marca em cima, formulário no meio, linha de rodapé embaixo */
+.entrada-lado{display:flex;flex-direction:column;gap:36px;padding:calc(var(--margem) + 22px) var(--borda) calc(var(--margem) + 8px)}
+.entrada-marca{display:flex;align-items:center;gap:10px;align-self:flex-start;min-height:44px;color:var(--creme);text-decoration:none}
+.entrada-corpo{width:100%;margin:auto 0}
+.entrada h1{font-size:clamp(2.7rem,4.7vw,5.4rem);font-weight:300;letter-spacing:-.055em;line-height:.94;background:linear-gradient(100deg,#F6F1E9 45%,#A99C93);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.1em}
+.entrada-sub{max-width:46ch;margin:14px 0 0;font-size:17px;line-height:1.45;color:var(--tinta-2)}
+.entrada .alerta{margin-top:26px;padding:0 0 0 16px;border:0;border-left:2px solid currentColor;border-radius:0;background:none;font-size:16px;line-height:1.6}
+
+/* Campos sem caixa: só a linha da grade, que acende no foco */
+.entrada .form{gap:26px;margin-top:clamp(30px,5.2vh,56px)}
+.entrada .form label{gap:0;font-size:14px;font-weight:400}
+.entrada input{min-height:54px;padding:6px 0 8px;border:0;border-bottom:1px solid rgba(232,227,218,.42);border-radius:0;background:linear-gradient(90deg,var(--pessego),var(--rosa)) 0 100%/0 2px no-repeat;color:var(--tinta);font-size:21px;letter-spacing:-.01em;caret-color:var(--pessego);transition:background-size .35s cubic-bezier(.2,.7,.2,1),border-color .18s}
+.entrada input:hover{border-bottom-color:rgba(232,227,218,.75)}
+.entrada input:focus{border-bottom-color:transparent;box-shadow:none;background-size:100% 2px}
+.entrada input:-webkit-autofill{-webkit-text-fill-color:var(--tinta);-webkit-box-shadow:0 0 0 100px var(--noite) inset;caret-color:var(--pessego)}
+.entrada input:-webkit-autofill:focus{border-bottom-color:var(--rosa)}
+.entrada .btn{justify-content:space-between;width:100%;min-height:64px;margin-top:14px;padding:0 26px;font-size:18px;letter-spacing:-.01em}
+.entrada .btn::after{content:"";width:22px;height:14px;background:currentColor;-webkit-mask:var(--seta) center/contain no-repeat;mask:var(--seta) center/contain no-repeat;--seta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M0 7h20M14 1l6 6-6 6'/%3E%3C/svg%3E");transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.entrada .btn:hover::after{transform:translateX(5px)}
+.entrada-instalar .form{grid-template-columns:1fr 1fr;gap:18px 24px;margin-top:28px}
+.entrada-instalar .entrada-inteiro,.entrada-instalar .btn{grid-column:1/-1}
+
+.entrada-pe{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0;border-top:1px solid var(--linha);font-size:14px;color:var(--tinta-2)}
+.entrada-pe a{display:inline-flex;align-items:center;min-height:48px;color:var(--tinta-2);text-decoration:none}
+.entrada-pe a:hover{color:var(--tinta);text-decoration:underline}
+
+/* Painel: a luz da tela inteira mora aqui */
+.entrada-painel{position:sticky;top:var(--margem);isolation:isolate;overflow:hidden;height:calc(100vh - 2*var(--margem));height:calc(100svh - 2*var(--margem));min-height:560px;margin:var(--margem) var(--margem) var(--margem) 0;border-radius:26px;background:radial-gradient(70% 60% at 100% 104%,rgba(168,53,59,.62) 0,rgba(96,28,33,.4) 40%,transparent 100%),#0A0403}
+.entrada-painel::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(250,227,206,.1);pointer-events:none}
+/* A estrela inteira é texto, desenhado em estrela-letras.js */
+.entrada-letras{position:absolute;inset:0;display:block;width:100%;height:100%}
+
+/* Tablet e celular: painel em cima, formulário embaixo */
+@media (max-width:980px){
+  .entrada{--margem:10px;grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .entrada-painel{grid-row:1;position:relative;top:auto;height:40vh;height:40svh;min-height:0;margin:var(--margem) var(--margem) 0;border-radius:22px}
+  .entrada-lado{gap:28px;padding:26px max(24px,6vw) 8px}
+  .entrada h1{font-size:clamp(2.8rem,9vw,5rem)}
+}
+@media (max-width:560px){
+  .entrada-painel{height:28vh;height:28svh}
+  .entrada-lado{gap:18px;padding-top:16px}
+  .entrada-corpo{margin:0 0 auto}
+  .entrada-sub{font-size:16px}
+  .entrada .form{gap:16px;margin-top:22px}
+  .entrada-instalar .form{grid-template-columns:1fr}
+}

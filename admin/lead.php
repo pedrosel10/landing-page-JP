@@ -148,7 +148,7 @@ $st->execute([$id]);
 $envios = $st->fetchAll();
 
 $pontos = crm_pontuar($lead);
-$fechar = (string) ($_GET['fechar'] ?? '');
+$fechar = crm_texto($_GET['fechar'] ?? '', 20);
 $agora = date('Y-m-d H:i:s');
 $aberto = in_array($lead['status'], CRM_ETAPAS_ABERTAS, true);
 $acaoAtrasada = $aberto && $lead['proxima_acao_em'] && $lead['proxima_acao_em'] < $agora;

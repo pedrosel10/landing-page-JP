@@ -4,8 +4,7 @@
 require __DIR__ . '/../inc/crm.php';
 $usuario = crm_usuario_logado();
 if (!$usuario) {
-    header('Location: login.php');
-    exit;
+    crm_ir_para_login();
 }
 
 crm_onboarding_mostrar([

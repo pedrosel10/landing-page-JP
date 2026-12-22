@@ -5,15 +5,24 @@ require __DIR__ . '/../inc/crm.php';
 $usuario = crm_exigir_login();
 $db = crm_db();
 
-$qual = (string) ($_GET['qual'] ?? '');
+$qual = crm_texto($_GET['qual'] ?? '', 20);
 $qual = isset(CRM_QUALIFICACAO[$qual]) ? $qual : '';
 $busca = crm_texto($_GET['q'] ?? '', 80);
+/* foco: só o que espera contato ou só o que está atrasado (avisos do topo e da Central) */
+$foco = crm_texto($_GET['foco'] ?? '', 20);
+$foco = in_array($foco, ['contato', 'atrasadas'], true) ? $foco : '';
 
 $where = "(status IN ('novo','atendimento','agendada','realizada','proposta') OR (status IN ('ganho','perdido') AND fechado_em >= ?))";
 $args = [date('Y-m-d H:i:s', time() - 30 * 86400)];
 if ($qual !== '') {
     $where .= ' AND qualificacao = ?';
     $args[] = $qual;
+}
+if ($foco === 'contato') {
+    $where .= " AND status = 'novo'";
+} elseif ($foco === 'atrasadas') {
+    $where .= " AND status IN ('novo','atendimento','agendada','realizada','proposta') AND proxima_acao_em < ?";
+    $args[] = date('Y-m-d H:i:s');
 }
 if ($busca !== '') {
     $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $busca) . '%';
@@ -57,6 +66,24 @@ $st = $db->prepare("SELECT COUNT(*) total,
     FROM leads WHERE criado_em >= ?");
 $st->execute([$desde]);
 $k = $st->fetch();
+/* Os mesmos números, dia a dia (pelo dia em que o lead chegou), para os pontos */
+$porDia = [];
+foreach (['total', 'mql', 'sqls', 'reunioes', 'vendas'] as $serie) {
+    for ($i = 29; $i >= 0; $i--) {
+        $porDia[$serie][date('Y-m-d', strtotime("-$i days"))] = 0;
+    }
+}
+$st = $db->prepare("SELECT substr(criado_em, 1, 10) dia, COUNT(*) total, SUM(qualificacao IN ('mql','sql')) mql,
+    SUM(qualificacao = 'sql') sqls, SUM(agendada_em IS NOT NULL) reunioes, SUM(status = 'ganho') vendas
+    FROM leads WHERE criado_em >= ? GROUP BY dia");
+$st->execute([$desde]);
+foreach ($st->fetchAll() as $d) {
+    foreach (array_keys($porDia) as $serie) {
+        if (isset($porDia[$serie][$d['dia']])) {
+            $porDia[$serie][$d['dia']] = (int) $d[$serie];
+        }
+    }
+}
 $st = $db->prepare('SELECT criado_em, primeiro_contato_em FROM leads WHERE primeiro_contato_em IS NOT NULL AND criado_em >= ?');
 $st->execute([$desde]);
 $tempos = [];
@@ -122,23 +149,23 @@ crm_topo('Funil', $usuario, 'pagina-funil');
           <?php endforeach; ?>
         </select>
         <button class="btn btn-escuro" type="submit">Filtrar</button>
-        <?php if ($qual !== '' || $busca !== ''): ?><a class="limpar" href="index.php">Limpar</a><?php endif; ?>
+        <?php if ($qual !== '' || $busca !== '' || $foco !== ''): ?><a class="limpar" href="index.php">Limpar</a><?php endif; ?>
       </form>
     </div>
 
     <section class="kpis kpis-6" aria-label="Indicadores dos últimos 30 dias">
-      <div class="kpi"><span>Leads · 30 dias</span><b><?= (int) $k['total'] ?></b><small><?= (int) $k['desq'] ?> desqualificado<?= (int) $k['desq'] === 1 ? '' : 's' ?></small></div>
-      <div class="kpi"><span>MQL</span><b><?= (int) $k['mql'] ?></b><small><?= pct($k['mql'], $k['total']) ?> dos leads</small></div>
-      <div class="kpi"><span>SQL</span><b><?= (int) $k['sqls'] ?></b><small><?= pct($k['sqls'], $k['mql']) ?> dos MQL</small></div>
-      <div class="kpi"><span>Reuniões</span><b><?= (int) $k['reunioes'] ?></b><small>agendadas</small></div>
-      <div class="kpi kpi-destaque"><span>Vendas</span><b><?= (int) $k['vendas'] ?></b><small>R$ <?= number_format((float) $k['receita'], 0, ',', '.') ?>/mês</small></div>
+      <div class="kpi"><span>Leads · 30 dias</span><b><?= (int) $k['total'] ?></b><small><?= (int) $k['desq'] ?> desqualificado<?= (int) $k['desq'] === 1 ? '' : 's' ?></small><?= crm_pontos($porDia['total'], 'lead', 'leads', 4) ?></div>
+      <div class="kpi"><span>MQL</span><b><?= (int) $k['mql'] ?></b><small><?= pct($k['mql'], $k['total']) ?> dos leads</small><?= crm_pontos($porDia['mql'], 'MQL', 'MQL', 4) ?></div>
+      <div class="kpi"><span>SQL</span><b><?= (int) $k['sqls'] ?></b><small><?= pct($k['sqls'], $k['mql']) ?> dos MQL</small><?= crm_pontos($porDia['sqls'], 'SQL', 'SQL', 4) ?></div>
+      <div class="kpi"><span>Reuniões</span><b><?= (int) $k['reunioes'] ?></b><small>agendadas</small><?= crm_pontos($porDia['reunioes'], 'reunião', 'reuniões', 4) ?></div>
+      <div class="kpi kpi-destaque"><span>Vendas</span><b><?= (int) $k['vendas'] ?></b><small>R$ <?= number_format((float) $k['receita'], 0, ',', '.') ?>/mês</small><?= crm_pontos($porDia['vendas'], 'venda', 'vendas', 4) ?></div>
       <div class="kpi"><span>1º contato</span><b><?= h(tempo_legivel($mediana)) ?></b><small>tempo mediano</small></div>
     </section>
 
     <?php if ($semContato || $atrasadas): ?>
       <div class="alertas-funil">
-        <?php if ($semContato): ?><span class="alerta-chip alerta-chip-forte"><?= $semContato ?> lead<?= $semContato > 1 ? 's' : '' ?> aguardando o 1º contato</span><?php endif; ?>
-        <?php if ($atrasadas): ?><span class="alerta-chip"><?= $atrasadas === 1 ? '1 próxima ação atrasada' : $atrasadas . ' próximas ações atrasadas' ?></span><?php endif; ?>
+        <?php if ($semContato): ?><a class="alerta-chip" href="index.php?foco=contato"<?= $foco === 'contato' ? ' aria-current="true"' : '' ?>><?= $semContato ?> lead<?= $semContato > 1 ? 's' : '' ?> aguardando o 1º contato</a><?php endif; ?>
+        <?php if ($atrasadas): ?><a class="alerta-chip" href="index.php?foco=atrasadas"<?= $foco === 'atrasadas' ? ' aria-current="true"' : '' ?>><?= $atrasadas === 1 ? '1 próxima ação atrasada' : $atrasadas . ' próximas ações atrasadas' ?></a><?php endif; ?>
       </div>
     <?php endif; ?>
   </div>
@@ -150,8 +177,9 @@ crm_topo('Funil', $usuario, 'pagina-funil');
         <header class="coluna-cab" title="<?= h(CRM_ETAPAS_INFO[$etapa]['dica']) ?>">
           <b><?= h(CRM_STATUS[$etapa]) ?></b>
           <span class="coluna-qtd" data-qtd><?= count($cards) ?></span>
-          <?php if (($etapa === 'ganho' || $etapa === 'proposta') && $soma > 0): ?><small>R$ <?= number_format($soma, 0, ',', '.') ?>/mês</small><?php endif; ?>
-          <?php if ($etapa === 'ganho' || $etapa === 'perdido'): ?><small>últimos 30 dias</small><?php endif; ?>
+          <?php if ($etapa === 'ganho'): ?><small><?= $soma > 0 ? 'R$ ' . number_format($soma, 0, ',', '.') . '/mês em 30 dias' : 'últimos 30 dias' ?></small>
+          <?php elseif ($etapa === 'perdido'): ?><small>últimos 30 dias</small>
+          <?php elseif ($etapa === 'proposta' && $soma > 0): ?><small>R$ <?= number_format($soma, 0, ',', '.') ?>/mês</small><?php endif; ?>
         </header>
         <div class="coluna-cards" data-soltar>
           <?php foreach ($cards as $l): ?>

@@ -1,7 +1,10 @@
-# Landing page + CRM da J.P.Growth
+# Landing page + Central + CRM da J.P.Growth
 
 - **Landing page:** `index.html` (página única), publicada em `https://pedroselestrim.com/jp`.
-- **CRM de leads:** `https://pedroselestrim.com/jp/admin`. O formulário da página grava
+- **Central (uso interno):** `https://pedroselestrim.com/jp/central`. Página única com os caminhos
+  para o CRM, as propostas, o onboarding, o site, os arquivos e as ferramentas. **O login é dela**
+  e vale para tudo.
+- **CRM de leads:** `https://pedroselestrim.com/jp/admin` (sem login, leva para a Central). O formulário da página grava
   cada lead no CRM pela API `api/lead.php`.
 
 ## Estrutura
@@ -10,8 +13,21 @@
 |---|---|
 | `index.html`, `logos/`, `fotos/`, `marca/`, `marcas/`, `prints/` | Landing page |
 | `api/lead.php` | Recebe o formulário e grava o lead |
-| `admin/` | Painel do CRM (login, lista, ficha do lead, exportar CSV, trocar senha) |
+| `central/` | Central, login, trocar senha e sair; `img/` tem as imagens 3D e texturas do painel |
+| `admin/` | CRM (funil, lista, ficha do lead, propostas, integrações, exportar CSV) |
 | `inc/` | Núcleo do CRM (banco, sessão, segurança). Bloqueado para acesso direto |
+
+## Central
+
+- **Capa:** o que pede atenção hoje (leads sem contato, ações atrasadas, propostas com o cliente e a
+  próxima reunião). Cada linha leva para onde resolver.
+- **Propostas e onboarding:** a página de cada cliente, com "abrir para apresentar" e copiar link.
+- **Arquivos e ferramentas:** atalhos cadastrados na própria página. Ficam só no banco (tabela
+  `atalhos`), nunca no repositório, que é público. Só aceita links `http(s)`.
+- **Visual:** a regra é "luz = atenção". O gradiente quente marca o que pede ação, e a cor de cada
+  etapa esquenta conforme o lead se aproxima da venda. Tokens em `admin/assets/admin.css`.
+- `admin/login.php`, `admin/conta.php` e `admin/sair.php` só redirecionam: o deploy não apaga arquivos,
+  então eles precisam existir para substituir as versões antigas no servidor.
 
 ## Como o CRM funciona (inside sales)
 
@@ -109,7 +125,7 @@ Requisito do servidor: PHP 8+ com a extensão **pdo_sqlite** ativa
 
 ## Primeiro acesso ao CRM
 
-1. Faça o deploy e abra `https://pedroselestrim.com/jp/admin`.
+1. Faça o deploy e abra `https://pedroselestrim.com/jp/central`.
 2. Na tela **Primeiro acesso**, informe a chave de instalação (enviada em particular,
    nunca no repositório), o usuário e a senha.
 3. Pronto: a tela de instalação desaparece e passa a valer só o login.

@@ -6,8 +6,8 @@ $usuario = crm_exigir_login();
 $db = crm_db();
 
 $busca  = crm_texto($_GET['q'] ?? '', 80);
-$status = (string) ($_GET['status'] ?? '');
-$qual   = (string) ($_GET['qual'] ?? '');
+$status = crm_texto($_GET['status'] ?? '', 20);
+$qual   = crm_texto($_GET['qual'] ?? '', 20);
 $status = isset(CRM_STATUS[$status]) ? $status : '';
 $qual   = isset(CRM_QUALIFICACAO[$qual]) ? $qual : '';
 $pagina = max(1, (int) ($_GET['p'] ?? 1));

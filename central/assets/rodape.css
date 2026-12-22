@@ -1,0 +1,37 @@
+/* Rodapé do painel: funciona sozinho sobre admin.css, em qualquer tela do CRM.
+   As dunas ocupam a largura toda e o chão delas é o fundo do rodapé. */
+.rodape{--duna:calc(max(100vw,900px)*.41667);position:relative;z-index:1;overflow:hidden;margin-top:24px;color:var(--tinta-2)}
+.rodape-dunas{position:absolute;top:0;left:50%;width:max(100%,900px);max-width:none;height:auto;transform:translateX(-50%);pointer-events:none}
+.rodape-base{position:relative;width:min(var(--larg),calc(100% - 40px));margin:0 auto;padding-top:calc(var(--duna)*.72)}
+/* o chão continua até o fim da página */
+.rodape::before{content:"";position:absolute;inset:calc(var(--duna)*.9) 0 0;background:var(--noite)}
+
+/* fecho: o monograma enorme, aceso, cortado pelo fim da página */
+.rodape-marca{position:absolute;right:0;bottom:0;width:min(46%,680px);aspect-ratio:159/124;background:linear-gradient(180deg,rgba(248,239,230,.9) 0,rgba(236,205,190,.66) 30%,rgba(190,82,80,.4) 62%,rgba(122,46,51,.14) 92%);-webkit-mask:url("../../marca/icone.svg") 50% 0/100% auto no-repeat;mask:url("../../marca/icone.svg") 50% 0/100% auto no-repeat;pointer-events:none}
+
+.rodape-logo{display:inline-block;color:var(--creme)}
+.rodape-logo .m-logo{width:184px;height:34px}
+.rodape-caminhos,.rodape-fim{position:relative;width:50%}
+.rodape-caminhos{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px;margin-top:56px}
+.rodape-caminhos h2{margin:0 0 10px;font-size:14px;font-weight:400;letter-spacing:0;color:#A89A91}
+.rodape-caminhos ul{list-style:none;margin:0;padding:0}
+.rodape-caminhos form{margin:0}
+.rodape-caminhos :is(a,button){display:inline-flex;align-items:center;min-height:36px;padding:0;border:0;background:none;color:var(--tinta);font:400 16px/1.2 var(--font);letter-spacing:-.01em;text-decoration:none;cursor:pointer}
+.rodape-caminhos :is(a,button):hover{color:var(--pessego)}
+.rodape-fim{display:flex;align-items:center;gap:24px;margin-top:64px;padding:24px 0 40px;border-top:1px solid var(--linha)}
+.rodape-fim p{margin:0;font-size:14px;line-height:1.5}
+.rodape-subir{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid rgba(232,227,218,.3);border-radius:999px;color:var(--tinta);font-size:14.5px;font-weight:500;text-decoration:none;white-space:nowrap}
+.rodape-subir::after{content:"";width:8px;height:8px;margin:4px 0 0 12px;border:solid currentColor;border-width:1.5px 0 0 1.5px;transform:rotate(45deg)}
+.rodape-subir:hover{background:var(--creme);border-color:transparent;color:#1E1412}
+
+@media (max-width:1000px){
+  .rodape-caminhos{width:100%;margin-top:44px}
+  .rodape-caminhos :is(a,button){min-height:44px;min-width:44px}
+  .rodape-fim{width:100%;margin-top:36px;border:0;padding-bottom:calc(min(44vw,600px)*.5)}
+}
+@media (max-width:760px){
+  .rodape-base{padding-top:calc(var(--duna)*.7)}
+  .rodape-caminhos{grid-template-columns:1fr 1fr;gap:30px 20px}
+  .rodape-fim{flex-wrap:wrap;gap:18px;padding-bottom:calc(72vw + 30px)}
+  .rodape-marca{width:100%}
+}

@@ -49,8 +49,8 @@ register_shutdown_function(function () {
     if (!headers_sent()) {
         header('Content-Type: text/html; charset=utf-8');
     }
-    echo '<!doctype html><meta charset="utf-8"><title>Erro no CRM</title>'
-        . '<p style="font-family:sans-serif;padding:24px">Ocorreu um erro no CRM ('
+    echo '<!doctype html><meta charset="utf-8"><title>Erro no painel</title>'
+        . '<p style="font-family:sans-serif;padding:24px">Ocorreu um erro no painel ('
         . htmlspecialchars(basename($erro['file']) . ':' . $erro['line'], ENT_QUOTES, 'UTF-8')
         . '). O detalhe foi registrado no log de erros do servidor. <a href="index.php">Voltar ao painel</a></p>';
 });
@@ -541,6 +541,35 @@ function crm_migrar(PDO $db): void
         $versao = 9;
     }
 
+    /* v10: atalhos da Central (pastas do Drive, ferramentas, documentos). Ficam só no
+       banco porque o repositório é público e links de pasta não podem aparecer nele. */
+    if ($versao < 10) {
+        /* IMMEDIATE: se duas visitas chegarem juntas logo após o deploy, a segunda espera a primeira */
+        $db->exec('BEGIN IMMEDIATE');
+        $db->exec("CREATE TABLE IF NOT EXISTS atalhos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            grupo TEXT NOT NULL,
+            nome TEXT NOT NULL,
+            url TEXT NOT NULL,
+            descricao TEXT NOT NULL DEFAULT '',
+            criado_em TEXT NOT NULL
+        )");
+        if ((int) $db->query('SELECT COUNT(*) FROM atalhos')->fetchColumn() === 0) {
+            $in = $db->prepare('INSERT INTO atalhos (grupo, nome, url, descricao, criado_em) VALUES (?, ?, ?, ?, ?)');
+            foreach ([
+                ['Gerenciador de Anúncios', 'https://adsmanager.facebook.com/', 'Campanhas da Meta'],
+                ['Gerenciador de Eventos', 'https://business.facebook.com/events_manager2/', 'Pixel e API de Conversões'],
+                ['Google Ads', 'https://ads.google.com/', 'Campanhas do Google'],
+                ['Microsoft Clarity', 'https://clarity.microsoft.com/projects', 'Gravações e mapas de calor do site'],
+            ] as $a) {
+                $in->execute(['ferramentas', $a[0], $a[1], $a[2], crm_agora()]);
+            }
+        }
+        $db->exec('PRAGMA user_version = 10');
+        $db->exec('COMMIT');
+        $versao = 10;
+    }
+
     /* Pontua os leads que ainda não têm pontuação (os antigos, na primeira vez) */
     if ((!empty($pontuarDepois) || !empty($repontuarTodos)) && function_exists('crm_pontuar')) {
         $sem = $db->query(!empty($repontuarTodos) ? 'SELECT * FROM leads' : "SELECT * FROM leads WHERE classe = ''")->fetchAll();
@@ -649,6 +678,33 @@ function crm_caminho_admin(): string
     return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/';
 }
 
+/* Raiz do site (/jp/). O login vale para a Central, o CRM e as propostas, então o
+   cookie da sessão cobre as pastas central/ e admin/ de uma vez. */
+function crm_caminho_base(): string
+{
+    return rtrim(str_replace('\\', '/', dirname(rtrim(crm_caminho_admin(), '/') ?: '/')), '/') . '/';
+}
+
+/* Página do painel para onde voltar depois do login (só endereços daqui de dentro) */
+function crm_destino_seguro($destino): string
+{
+    return is_string($destino) && preg_match('~^(admin|central)/[a-z-]+\.php(\?[A-Za-z0-9=&_%.+-]*)?$~', $destino) ? $destino : '';
+}
+
+function crm_ir_para_login(): void
+{
+    $para = '';
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+        $pedido = (string) ($_SERVER['REQUEST_URI'] ?? '');
+        $base = crm_caminho_base();
+        if (strpos($pedido, $base) === 0) {
+            $para = crm_destino_seguro(substr($pedido, strlen($base)));
+        }
+    }
+    header('Location: ../central/login.php' . ($para !== '' ? '?para=' . rawurlencode($para) : ''));
+    exit;
+}
+
 function crm_cabecalhos_admin(): void
 {
     header('X-Frame-Options: DENY');
@@ -683,10 +739,12 @@ function crm_sessao(): void
     ini_set('session.gc_maxlifetime', (string) CRM_SESSAO_MAXIMA);
     ini_set('session.gc_probability', '1');
     ini_set('session.gc_divisor', '50');
-    session_name('jpcrm');
+    /* Nome novo de propósito: o cookie antigo (jpcrm) valia só para /admin e, com o
+       mesmo nome, teria prioridade sobre este e derrubaria o login do CRM */
+    session_name('jpcentral');
     session_set_cookie_params([
         'lifetime' => 0,
-        'path'     => crm_caminho_admin(),
+        'path'     => crm_caminho_base(),
         'secure'   => crm_https(),
         'httponly' => true,
         'samesite' => 'Strict',
@@ -759,8 +817,7 @@ function crm_exigir_login(): array
     crm_cabecalhos_admin();
     $usuario = crm_usuario_logado();
     if (!$usuario) {
-        header('Location: login.php');
-        exit;
+        crm_ir_para_login();
     }
     crm_backup_diario();
     crm_processar_envios(3);
@@ -825,49 +882,80 @@ function crm_atraso_login(): void
 
 /* ---------------------------------------------------------- painel: visual */
 
+/* Topo de todas as telas internas (Central e CRM). Os caminhos começam com ../ para
+   funcionar igual nas pastas central/ e admin/. */
 function crm_topo(string $titulo, ?array $usuario = null, string $classe = ''): void
 {
+    $GLOBALS['crm_painel_aberto'] = (bool) $usuario;
     $aviso = crm_pegar_aviso();
     $naoVistos = $usuario ? crm_total_nao_vistos() : 0;
+    $aqui = basename(dirname($_SERVER['SCRIPT_NAME'] ?? '')) . '/' . basename($_SERVER['SCRIPT_NAME'] ?? '');
+    $menu = [
+        'central/index.php'           => 'Central',
+        'admin/index.php'             => 'Funil',
+        'admin/lista.php'             => 'Leads',
+        'admin/proposta-generica.php' => 'Propostas',
+        'admin/integracoes.php'       => 'Integrações',
+    ];
     ?><!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title><?= $naoVistos ? '(' . $naoVistos . ') ' : '' ?><?= h($titulo) ?> | CRM J.P.Growth</title>
+<meta name="theme-color" content="#0B0504">
+<meta name="color-scheme" content="dark">
+<title><?= $naoVistos ? '(' . $naoVistos . ') ' : '' ?><?= h($titulo) ?> | J.P.Growth</title>
 <link rel="icon" type="image/svg+xml" href="../marca/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/admin.css?v=10">
-<script src="assets/admin.js?v=4" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../admin/assets/admin.css?v=26">
+<?php if ($usuario): ?>
+<link rel="stylesheet" href="../central/assets/rodape.css?v=2">
+<?php endif; ?>
+<?php if (strpos($aqui, 'central/') === 0): ?>
+<link rel="stylesheet" href="../central/assets/central.css?v=8">
+<?php foreach ($aqui === 'central/index.php' ? ['capa', 'listas', 'mes'] : ($aqui === 'central/login.php' ? ['entrada'] : []) as $parte): ?>
+<link rel="stylesheet" href="../central/assets/<?= $parte ?>.css?v=12">
+<?php endforeach; ?>
+<?php endif; ?>
+<script src="../admin/assets/admin.js?v=5" defer></script>
 </head>
 <body class="<?= h($classe) ?>">
 <?php if ($usuario): ?>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="bar">
-  <a class="bar-brand" href="index.php"><img src="../marca/icone.svg" alt="" width="26" height="26"><img src="../marca/logotipo.svg" alt="J.P.Growth" class="bar-logo" width="118" height="22"><span class="bar-tag">CRM</span></a>
-  <nav class="bar-nav">
-    <a href="index.php">Funil<?php if ($naoVistos): ?> <span class="contador" title="Leads ainda não vistos"><?= $naoVistos ?></span><?php endif; ?></a>
-    <a href="lista.php">Lista</a>
-    <a href="proposta-generica.php">Propostas</a>
-    <a href="integracoes.php">Integrações</a>
-    <a href="conta.php">Conta</a>
-    <form method="post" action="sair.php"><?= crm_csrf_campo() ?><button type="submit" class="linkbtn">Sair</button></form>
+  <a class="bar-brand" href="../central/index.php" aria-label="J.P.Growth, voltar para a Central"><span class="m-icone"></span><span class="m-logo"></span></a>
+  <nav class="bar-nav" aria-label="Principal">
+    <?php foreach ($menu as $caminho => $nome): ?>
+      <?php $atual = $aqui === $caminho || ($caminho === 'admin/index.php' && $aqui === 'admin/lead.php'); ?>
+      <a href="../<?= h($caminho) ?>"<?= $atual ? ' aria-current="page"' : '' ?>><?= h($nome) ?><?php if ($caminho === 'admin/index.php' && $naoVistos): ?> <span class="contador" title="Leads ainda não vistos"><?= $naoVistos ?></span><?php endif; ?></a>
+    <?php endforeach; ?>
   </nav>
+  <div class="bar-conta">
+    <a href="../central/conta.php"<?= $aqui === 'central/conta.php' ? ' aria-current="page"' : '' ?>>Conta</a>
+    <form method="post" action="../central/sair.php"><?= crm_csrf_campo() ?><button type="submit">Sair</button></form>
+  </div>
 </header>
 <?php if (!empty($usuario['senha_fraca'])): ?>
-<div class="alerta alerta-aviso wrap">Sua senha é curta ou simples demais. <a href="conta.php">Troque por uma senha mais forte</a> para proteger os leads.</div>
+<div class="alerta alerta-aviso wrap">Sua senha é curta ou simples demais. <a href="../central/conta.php">Troque por uma senha mais forte</a> para proteger os leads.</div>
 <?php endif; ?>
 <?php endif; ?>
 <?php if ($aviso): ?>
-<div class="alerta alerta-<?= h($aviso['tipo']) ?> wrap"><?= h($aviso['texto']) ?></div>
+<div class="alerta alerta-<?= h($aviso['tipo']) ?> wrap" role="status"><?= h($aviso['texto']) ?></div>
 <?php endif; ?>
+<span id="conteudo" tabindex="-1"></span>
 <?php
 }
 
 function crm_rodape(): void
 {
+    /* Telas com login ganham o rodapé do painel; a tela de entrada não */
+    if (!empty($GLOBALS['crm_painel_aberto'])) {
+        require_once __DIR__ . '/rodape.php';
+        crm_rodape_painel();
+    }
     echo "\n</body>\n</html>\n";
 }
 
@@ -903,3 +991,4 @@ require __DIR__ . '/funil.php';
 require __DIR__ . '/integracoes.php';
 require __DIR__ . '/proposta.php';
 require __DIR__ . '/onboarding.php';
+require __DIR__ . '/central.php';
