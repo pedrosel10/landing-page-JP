@@ -20,6 +20,8 @@ deployment:
     - /bin/cp marca/*.svg ${DEPLOYPATH}marca/
     - /bin/cp -R marcas $DEPLOYPATH
     - /bin/cp -R prints $DEPLOYPATH
+    # Versão 2 da landing (/jp/v2/): usa as pastas marca, logos, fotos, marcas e prints da página principal
+    - /bin/cp -R v2 $DEPLOYPATH
     # Proposta do cliente (/jp/proposta/?t=CÓDIGO): só o index.php; o conteúdo vem do CRM
     - /bin/mkdir -p ${DEPLOYPATH}proposta
     - /bin/cp proposta/index.php ${DEPLOYPATH}proposta/

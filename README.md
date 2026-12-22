@@ -1,6 +1,8 @@
 # Landing page + Central + CRM da J.P.Growth
 
 - **Landing page:** `index.html` (página única), publicada em `https://pedroselestrim.com/jp`.
+- **Landing page, versão 2:** `v2/index.html`, publicada em `https://pedroselestrim.com/jp/v2/`. Mesmo conteúdo e
+  mesmo formulário da principal, com o visual da Central. Os leads chegam no CRM com `/jp/v2/` no endereço da página.
 - **Central (uso interno):** `https://pedroselestrim.com/jp/central`. Página única com os caminhos
   para o CRM, as propostas, o onboarding, o site, os arquivos e as ferramentas. **O login é dela**
   e vale para tudo.
@@ -12,6 +14,7 @@
 | Pasta | O que é |
 |---|---|
 | `index.html`, `logos/`, `fotos/`, `marca/`, `marcas/`, `prints/` | Landing page |
+| `v2/` | Landing page, versão 2: estilo embutido na página, `js/letras.js` (desenhos feitos de letras), `img/` (objetos 3D e paisagens) |
 | `api/lead.php` | Recebe o formulário e grava o lead |
 | `central/` | Central, login, trocar senha e sair; `img/` tem as imagens 3D e texturas do painel |
 | `admin/` | CRM (funil, lista, ficha do lead, propostas, integrações, exportar CSV) |
