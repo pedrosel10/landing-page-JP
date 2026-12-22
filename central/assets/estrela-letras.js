@@ -21,6 +21,10 @@
   var TIPOS = ['..,\'', ':;-~', '=+rj/', '1t7ic!', 'JLT3sz', 'PGROH5', 'GROWTH&', 'BWM8#%@'];
   var QUENTE = [[0, 58, 18, 21], [0.22, 104, 32, 38], [0.45, 178, 56, 60], [0.66, 226, 104, 92], [0.84, 245, 178, 146], [1, 255, 238, 218]];
   var FRIO = [[0, 62, 44, 41], [0.3, 104, 78, 72], [0.6, 168, 142, 130], [1, 236, 226, 212]];
+  /* Aparência clara: no papel é a sombra que tem tinta. Letra cheia e escura na sombra, leve e quente na luz */
+  var claro = document.documentElement.classList.contains('claro');
+  var TINTA = [[0, 22, 6, 8], [0.36, 58, 16, 20], [0.6, 122, 34, 40], [0.8, 196, 62, 60], [1, 236, 122, 98]];
+  if (claro) { QUENTE = FRIO = TINTA; }
   var ultima = '';
   var nome = document.querySelector('.capa-nome'), marca = null, placa, corpo, manchas, nx0, ny0;
   var vistas, W, H, dpr, cw, ch, cols, linhas, atlas, sorte, ordem = [], ini = [];
@@ -76,7 +80,7 @@
     atlas = document.createElement('canvas');
     atlas.width = cw * texto.length; atlas.height = ch * NIVEIS * 2;
     g = atlas.getContext('2d');
-    g.font = '500 ' + (fonte * dpr) + 'px "JetBrains Mono",ui-monospace,Menlo,monospace';
+    g.font = (claro ? '700 ' : '500 ') + (fonte * (claro ? 1.12 : 1) * dpr) + 'px "JetBrains Mono",ui-monospace,Menlo,monospace';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (n = 0; n < NIVEIS * 2; n++) {
       g.fillStyle = n < NIVEIS ? cor(QUENTE, n / (NIVEIS - 1)) : cor(FRIO, (n - NIVEIS) / (NIVEIS - 1));
@@ -94,6 +98,7 @@
     nome.width = w; nome.height = h; nx0 = Math.round((b.left - a.left) * dpr); ny0 = Math.round((b.top - a.top) * dpr);
     corpo = folha(cols, linhas); manchas = corpo.getContext('2d').createImageData(cols, linhas);
     placa = folha(w, h); g = placa.getContext('2d');
+    if (claro) { gravarNoPapel(g, w, h); return; }
     var cx = nx0 + tela.width * 0.5, cy = ny0 + tela.height * 0.5, r = tela.width;
     /* o corpo quase preto, um pouco mais claro perto da estrela */
     g.drawImage(marca, 0, 0, w, h); g.globalCompositeOperation = 'source-in';
@@ -107,6 +112,20 @@
     luz.addColorStop(0, 'rgba(250,200,172,.95)'); luz.addColorStop(0.4, 'rgba(226,104,92,.8)'); luz.addColorStop(1, 'rgba(170,130,120,.42)');
     k.globalCompositeOperation = 'source-in'; k.fillStyle = luz; k.fillRect(0, 0, w, h);
     g.drawImage(borda, 0, 0);
+  }
+
+  /* No claro o nome é baixo relevo: o fundo um pouco mais escuro que o papel, sombra na quina de cima, luz na de baixo */
+  function gravarNoPapel(g, w, h) {
+    var luz = g.createLinearGradient(0, 0, 0, h);
+    luz.addColorStop(0, 'rgba(122,84,68,.2)'); luz.addColorStop(1, 'rgba(122,84,68,.09)');
+    g.drawImage(marca, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = luz; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'source-over';
+    [[1.6, 'rgba(74,30,22,.42)', 0], [-1.2, 'rgba(255,255,255,.95)', 1.2]].forEach(function (q) {
+      var b = folha(w, h), k = b.getContext('2d');
+      k.drawImage(marca, 0, 0, w, h); k.globalCompositeOperation = 'destination-out'; k.drawImage(marca, 0, q[0] * dpr, w, h);
+      k.globalCompositeOperation = 'source-in'; k.fillStyle = q[1]; k.fillRect(0, 0, w, h);
+      g.drawImage(b, 0, q[2] * dpr);
+    });
   }
 
   function cobrirNome() {
@@ -168,7 +187,7 @@
         luz = 1 - Math.exp(-luz * 2.7);
         i = l * cols + c;
         if (placa) { manchas.data[i * 4 + 3] = 255; }
-        tipo = Math.min(7, Math.floor(1.6 + luz * 7));
+        tipo = claro ? Math.max(5, 7 - Math.floor(luz * 2.6)) : Math.min(7, Math.floor(1.6 + luz * 7));
         nivel = Math.min(NIVEIS - 1, Math.floor(luz * 1.12 * NIVEIS));
         /* cada casa troca de letra no próprio ritmo */
         qual = sorte[i] + Math.floor(seg * (0.8 + (sorte[i] & 15) * 0.22) + (sorte[i] >> 8) / 256) * 40503;

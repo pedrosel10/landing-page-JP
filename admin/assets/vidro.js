@@ -13,6 +13,9 @@
     { alvo: '.bar', aba: 25, altura: 58, borrao: 2, luz: 0.5, cor: 1.5 },
     { alvo: '.capa-regua', aba: 40, altura: 92, borrao: 2.2, luz: 0.62, cor: 1.5 }
   ];
+  /* Aparência clara: em vez de escurecer o fundo, o vidro clareia (soma) para a tinta continuar legível */
+  var claro = document.documentElement.classList.contains('claro');
+  if (claro) { PECAS[0].luz = 0.5; PECAS[0].soma = 0.49; PECAS[1].luz = 0.44; PECAS[1].soma = 0.56; PECAS[1].borrao = 6; PECAS[0].cor = PECAS[1].cor = 1.2; }
   var NS = 'http://www.w3.org/2000/svg', INDICE = 1.5;
   var svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'vidro-filtros');
@@ -71,7 +74,7 @@
       no('feDisplacementMap', { 'in': 'fundo', in2: 'mapa', scale: m.escala, xChannelSelector: 'R', yChannelSelector: 'G', result: 'torto' }, filtro);
       no('feColorMatrix', { 'in': 'torto', type: 'saturate', values: p.cor, result: 'vivo' }, filtro);
       luz = no('feComponentTransfer', { 'in': 'vivo' }, filtro);
-      ['feFuncR', 'feFuncG', 'feFuncB'].forEach(function (f) { no(f, { type: 'linear', slope: p.luz }, luz); });
+      ['feFuncR', 'feFuncG', 'feFuncB'].forEach(function (f, i) { no(f, p.soma ? { type: 'linear', slope: p.luz, intercept: p.soma - i * 0.028 } : { type: 'linear', slope: p.luz }, luz); });
       el.style.backdropFilter = 'url(#' + id + ')';
       el.classList.add('vidro-curvo');
     }

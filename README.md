@@ -29,6 +29,9 @@
   `atalhos`), nunca no repositório, que é público. Só aceita links `http(s)`.
 - **Visual:** a regra é "luz = atenção". O gradiente quente marca o que pede ação, e a cor de cada
   etapa esquenta conforme o lead se aproxima da venda. Tokens em `admin/assets/admin.css`.
+- **Modo claro:** escolhido em Conta, em "Aparência", e vale só naquele aparelho (cookie `jp_tema`, gravado pelo PHP e
+  renovado a cada visita). O escuro é o padrão. Todo o claro fica em `admin/assets/claro.css`, carregado por último;
+  ao mudar uma tela, confira as duas aparências.
 - `admin/login.php`, `admin/conta.php` e `admin/sair.php` só redirecionam: o deploy não apaga arquivos,
   então eles precisam existir para substituir as versões antigas no servidor.
 

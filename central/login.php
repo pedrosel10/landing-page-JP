@@ -128,6 +128,6 @@ crm_topo($instalacao ? 'Primeiro acesso' : 'Entrar', null, 'pagina-login');
   <div class="entrada-painel" aria-hidden="true">
     <canvas class="estrela-letras entrada-letras"></canvas>
   </div>
-  <script src="assets/estrela-letras.js?v=4" defer></script>
+  <script src="assets/estrela-letras.js?v=5" defer></script>
 </main>
 <?php crm_rodape();

@@ -34,7 +34,7 @@ if (!function_exists('crm_rodape_painel')) {
         ];
         ?>
 <footer class="rodape">
-  <img class="rodape-dunas" src="../central/img/dunas.webp" alt="" width="2400" height="1000">
+  <img class="rodape-dunas" src="../central/img/<?= crm_tema() === 'claro' ? 'areia-claro' : 'dunas' ?>.webp" alt="" width="2400" height="1000">
   <div class="rodape-base">
     <span class="rodape-marca" aria-hidden="true"></span>
     <a class="rodape-logo" href="../central/index.php" aria-label="J.P.Growth, voltar para a Central"><span class="m-logo"></span></a>

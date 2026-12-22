@@ -882,12 +882,36 @@ function crm_atraso_login(): void
 
 /* ---------------------------------------------------------- painel: visual */
 
+/* Aparência escolhida em Conta, guardada neste aparelho. Escuro é o padrão: só existe cookie no claro.
+   Quem grava é o servidor porque o Safari apaga em 7 dias o cookie gravado por script. */
+function crm_tema(): string
+{
+    return ($_COOKIE['jp_tema'] ?? '') === 'claro' ? 'claro' : 'escuro';
+}
+
+function crm_tema_gravar(string $tema): void
+{
+    if (headers_sent()) {
+        return;
+    }
+    $claro = $tema === 'claro';
+    setcookie('jp_tema', $claro ? 'claro' : '', [
+        'expires' => $claro ? time() + 400 * 86400 : time() - 3600, 'path' => crm_caminho_base(), 'secure' => crm_https(),
+        'httponly' => true, 'samesite' => 'Lax',
+    ]);
+}
+
 /* Topo de todas as telas internas (Central e CRM). Os caminhos começam com ../ para
    funcionar igual nas pastas central/ e admin/. */
 function crm_topo(string $titulo, ?array $usuario = null, string $classe = ''): void
 {
     $GLOBALS['crm_painel_aberto'] = (bool) $usuario;
     $aviso = crm_pegar_aviso();
+    $claro = crm_tema() === 'claro';
+    if ($claro) {
+        /* cada visita empurra a validade para a frente */
+        crm_tema_gravar('claro');
+    }
     $naoVistos = $usuario ? crm_total_nao_vistos() : 0;
     $aqui = basename(dirname($_SERVER['SCRIPT_NAME'] ?? '')) . '/' . basename($_SERVER['SCRIPT_NAME'] ?? '');
     $menu = [
@@ -898,19 +922,19 @@ function crm_topo(string $titulo, ?array $usuario = null, string $classe = ''): 
         'admin/integracoes.php'       => 'Integrações',
     ];
     ?><!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR"<?= $claro ? ' class="claro"' : '' ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0B0504">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="<?= $claro ? '#EDE8DF' : '#0B0504' ?>">
+<meta name="color-scheme" content="<?= $claro ? 'light' : 'dark' ?>">
 <title><?= $naoVistos ? '(' . $naoVistos . ') ' : '' ?><?= h($titulo) ?> | J.P.Growth</title>
 <link rel="icon" type="image/svg+xml" href="../marca/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../admin/assets/admin.css?v=29">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@500<?= $claro ? ';700' : '' ?>&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../admin/assets/admin.css?v=30">
 <?php if ($usuario): ?>
 <link rel="stylesheet" href="../central/assets/rodape.css?v=2">
 <?php endif; ?>
@@ -920,12 +944,17 @@ function crm_topo(string $titulo, ?array $usuario = null, string $classe = ''): 
 <link rel="stylesheet" href="../central/assets/<?= $parte ?>.css?v=14">
 <?php endforeach; ?>
 <?php endif; ?>
+<?php if ($claro): ?>
+<link rel="stylesheet" href="../admin/assets/claro.css?v=1">
+<?php endif; ?>
 <?php if ($aqui === 'central/index.php'): ?>
-<link rel="preload" as="image" href="../central/img/barras.webp">
+<link rel="preload" as="image" href="../central/img/barras<?= $claro ? '-claro' : '' ?>.webp">
+<?php elseif ($claro && $usuario): ?>
+<link rel="preload" as="image" href="../central/img/vidro-claro.webp">
 <?php endif; ?>
 <script src="../admin/assets/admin.js?v=6" defer></script>
 <?php if ($usuario): ?>
-<script src="../admin/assets/vidro.js?v=2" defer></script>
+<script src="../admin/assets/vidro.js?v=3" defer></script>
 <?php endif; ?>
 </head>
 <body class="<?= h($classe) ?>">

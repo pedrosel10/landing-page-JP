@@ -1,5 +1,5 @@
 <?php
-/* Troca de senha. Ao trocar, todas as outras sessões abertas são encerradas. */
+/* Troca de senha (encerra todas as outras sessões abertas) e aparência do painel neste aparelho. */
 
 require __DIR__ . '/../inc/crm.php';
 $usuario = crm_exigir_login();
@@ -8,6 +8,14 @@ $erro = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     crm_verificar_post();
+
+    /* Aparência: só troca o cookie. Não passa pela senha nem conta como tentativa de login */
+    if (($_POST['acao'] ?? '') === 'tema') {
+        crm_tema_gravar(($_POST['tema'] ?? '') === 'claro' ? 'claro' : 'escuro');
+        header('Location: conta.php#aparencia');
+        exit;
+    }
+
     $atual = (string) ($_POST['atual'] ?? '');
     $nova = (string) ($_POST['nova'] ?? '');
     $confirmar = (string) ($_POST['confirmar'] ?? '');
@@ -62,5 +70,20 @@ crm_topo('Conta', $usuario);
       <button type="submit" class="btn btn-primario">Salvar nova senha</button>
     </form>
   </section>
+
+  <form method="post" action="conta.php" class="aparencia" id="aparencia">
+    <?= crm_csrf_campo() ?>
+    <input type="hidden" name="acao" value="tema">
+    <h2>Aparência</h2>
+    <p class="muted">A escolha vale só neste aparelho.</p>
+    <div class="temas" role="group" aria-label="Aparência do painel">
+      <?php foreach (['escuro' => ['Escuro', 'Padrão'], 'claro' => ['Claro', '']] as $tema => $t): ?>
+      <button type="submit" name="tema" value="<?= h($tema) ?>" class="tema tema-<?= h($tema) ?>" aria-pressed="<?= crm_tema() === $tema ? 'true' : 'false' ?>">
+        <span class="tema-mini" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="tema-nome"><?= h($t[0]) ?><?php if ($t[1] !== ''): ?> <small><?= h($t[1]) ?></small><?php endif; ?></span>
+      </button>
+      <?php endforeach; ?>
+    </div>
+  </form>
 </main>
 <?php crm_rodape();
