@@ -43,6 +43,10 @@ main.wrap{padding:44px 0 88px}
 
 /* Barra superior: cápsula de vidro */
 .bar{position:sticky;top:12px;z-index:30;display:flex;align-items:center;gap:20px;width:min(var(--larg),calc(100% - 24px));margin:12px auto 0;padding:6px 6px 6px 18px;border-radius:999px;background:rgba(14,6,5,.72);border:1px solid var(--linha);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+/* vidro com refração (vidro.js, só na família do Chrome): menos tinta e um fio de luz nas quinas */
+.vidro-filtros{position:absolute;pointer-events:none}
+.vidro-curvo{box-shadow:inset 0 1px 1px rgba(255,240,228,.42),inset 0 -1px 1px rgba(255,214,190,.2),inset 1px 0 1px rgba(255,240,228,.16),inset -1px 0 1px rgba(255,240,228,.16),inset 0 0 16px rgba(255,214,190,.07),0 10px 30px rgba(0,0,0,.35)}
+.bar.vidro-curvo{background:rgba(14,6,5,.5);border-color:rgba(250,227,206,.1)}
 .bar-brand{display:flex;align-items:center;gap:10px;color:var(--creme);text-decoration:none;flex:none}
 .bar-nav{display:flex;align-items:center;gap:2px;margin:0 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
 .bar-nav::-webkit-scrollbar{display:none}

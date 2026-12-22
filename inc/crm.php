@@ -910,17 +910,20 @@ function crm_topo(string $titulo, ?array $usuario = null, string $classe = ''): 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../admin/assets/admin.css?v=26">
+<link rel="stylesheet" href="../admin/assets/admin.css?v=28">
 <?php if ($usuario): ?>
 <link rel="stylesheet" href="../central/assets/rodape.css?v=2">
 <?php endif; ?>
 <?php if (strpos($aqui, 'central/') === 0): ?>
 <link rel="stylesheet" href="../central/assets/central.css?v=8">
 <?php foreach ($aqui === 'central/index.php' ? ['capa', 'listas', 'mes'] : ($aqui === 'central/login.php' ? ['entrada'] : []) as $parte): ?>
-<link rel="stylesheet" href="../central/assets/<?= $parte ?>.css?v=12">
+<link rel="stylesheet" href="../central/assets/<?= $parte ?>.css?v=13">
 <?php endforeach; ?>
 <?php endif; ?>
 <script src="../admin/assets/admin.js?v=5" defer></script>
+<?php if ($usuario): ?>
+<script src="../admin/assets/vidro.js?v=2" defer></script>
+<?php endif; ?>
 </head>
 <body class="<?= h($classe) ?>">
 <?php if ($usuario): ?>
