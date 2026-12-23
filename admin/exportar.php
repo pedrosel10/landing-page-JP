@@ -1,5 +1,5 @@
 <?php
-/* Exporta todos os leads em CSV (abre direto no Excel / Planilhas Google) */
+/* Exporta todos os leads em CSV (abre direto no Excel / Planilhas Google). Os de exemplo ficam de fora. */
 
 require __DIR__ . '/../inc/crm.php';
 crm_exigir_login();
@@ -31,7 +31,7 @@ $saida = fopen('php://output', 'w');
 fwrite($saida, "\xEF\xBB\xBF");
 fputcsv($saida, array_values($colunas), ';', '"', '\\');
 
-$st = crm_db()->query('SELECT ' . implode(', ', array_keys($colunas)) . ' FROM leads ORDER BY criado_em DESC, id DESC');
+$st = crm_db()->query('SELECT ' . implode(', ', array_keys($colunas)) . ' FROM leads WHERE exemplo = 0 ORDER BY criado_em DESC, id DESC');
 while ($l = $st->fetch()) {
     $l['faturamento'] = CRM_FATURAMENTO[$l['faturamento']] ?? $l['faturamento'];
     $l['investimento'] = CRM_INVESTIMENTO[$l['investimento']] ?? $l['investimento'];

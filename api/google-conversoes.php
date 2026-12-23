@@ -45,7 +45,7 @@ foreach ($mapa as $evento => $info) {
         continue;
     }
     $coluna = $info[0];
-    $sql = "SELECT gclid, $coluna AS quando, valor_mensal FROM leads WHERE gclid <> '' AND $coluna IS NOT NULL AND $coluna >= ?";
+    $sql = "SELECT gclid, $coluna AS quando, valor_mensal FROM leads WHERE exemplo = 0 AND gclid <> '' AND $coluna IS NOT NULL AND $coluna >= ?";
     if ($evento === 'ganho') {
         $sql .= " AND status = 'ganho'";
     }

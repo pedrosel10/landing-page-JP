@@ -192,7 +192,7 @@ crm_topo($lead['nome'], $usuario);
       <p class="muted"><?= h($lead['empresa']) ?> · recebido em <?= h(crm_data($lead['criado_em'])) ?></p>
       <div class="selos">
         <?= crm_selo_status($lead['status']) ?>
-        <?= crm_selo_qualificacao($lead['qualificacao']) ?>
+        <?= crm_selo_qualificacao($lead['qualificacao']) . crm_selo_exemplo($lead) ?>
         <?= crm_selo_pontos((int) $lead['pontuacao']) ?>
       </div>
     </div>

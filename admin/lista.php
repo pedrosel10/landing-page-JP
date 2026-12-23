@@ -86,7 +86,7 @@ crm_topo('Lista de leads', $usuario);
           <b><?= h($n['nome']) ?></b>
           <small><?= h($n['empresa']) ?></small>
           <span class="nv-info"><?= h(crm_resumo_perfil($n)) ?></span>
-          <span class="nv-rodape"><?= crm_selo_qualificacao($n['qualificacao']) ?><span class="nv-abrir">Abrir →</span></span>
+          <span class="nv-rodape"><?= crm_selo_qualificacao($n['qualificacao']) . crm_selo_exemplo($n) ?><span class="nv-abrir">Abrir →</span></span>
         </a>
       <?php endforeach; ?>
     </div>
@@ -126,7 +126,7 @@ crm_topo('Lista de leads', $usuario);
           <span class="c-data" role="cell"><?= h(crm_data($l['criado_em'])) ?></span>
           <span class="c-lead" role="cell"><a href="lead.php?id=<?= (int) $l['id'] ?>"><b><?php if ($l['visto_em'] === null): ?><span class="ponto" title="Ainda não visto"></span><?php endif; ?><?= h($l['nome']) ?></b><small><?= h($l['empresa']) ?> · <?= h($l['segmento']) ?></small></a></span>
           <span role="cell"><?= crm_selo_pontos((int) $l['pontuacao']) ?></span>
-          <span role="cell"><?= crm_selo_qualificacao($l['qualificacao']) ?></span>
+          <span role="cell"><?= crm_selo_qualificacao($l['qualificacao']) . crm_selo_exemplo($l) ?></span>
           <span role="cell"><?= crm_selo_status($l['status']) ?></span>
           <span class="c-acao<?= $atrasada ? ' atrasada' : '' ?>" role="cell"><?= $l['proxima_acao'] !== '' ? h(($l['proxima_acao_em'] ? crm_data($l['proxima_acao_em']) . ' · ' : '') . $l['proxima_acao']) : '<span class="muted">Sem próxima ação</span>' ?></span>
           <span class="c-acoes" role="cell">

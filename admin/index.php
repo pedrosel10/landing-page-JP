@@ -190,7 +190,7 @@ crm_topo('Funil', $usuario, 'pagina-funil');
             <a class="card<?= $l['visto_em'] === null ? ' card-novo' : '' ?>" href="lead.php?id=<?= (int) $l['id'] ?>" draggable="true" data-id="<?= (int) $l['id'] ?>">
               <span class="card-selos">
                 <?php if ($l['visto_em'] === null): ?><span class="ponto" title="Ainda não visto"></span><?php endif; ?>
-                <?= crm_selo_qualificacao($l['qualificacao']) ?>
+                <?= crm_selo_qualificacao($l['qualificacao']) . crm_selo_exemplo($l) ?>
               </span>
               <b class="card-nome"><?= h($l['nome']) ?></b>
               <small class="card-empresa"><?= h($l['empresa']) ?></small>

@@ -484,6 +484,11 @@ function crm_selo_pontos(int $pontos): string
     return '<span class="selo selo-pontos" title="Pontuação do formulário (0 a 100): prioridade dentro do nível">' . $pontos . ' pts</span>';
 }
 
+function crm_selo_exemplo(array $lead): string
+{
+    return empty($lead['exemplo']) ? '' : '<span class="selo selo-exemplo" title="Lead fictício. Para tirar todos, vá em Conta.">Exemplo</span>';
+}
+
 function crm_selo_qualificacao(string $q): string
 {
     if (!isset(CRM_QUALIFICACAO[$q])) {

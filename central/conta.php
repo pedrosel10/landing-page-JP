@@ -2,6 +2,7 @@
 /* Troca de senha (encerra todas as outras sessões abertas) e aparência do painel neste aparelho. */
 
 require __DIR__ . '/../inc/crm.php';
+require __DIR__ . '/../inc/exemplos.php';
 $usuario = crm_exigir_login();
 $db = crm_db();
 $erro = '';
@@ -13,6 +14,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (($_POST['acao'] ?? '') === 'tema') {
         crm_tema_gravar(($_POST['tema'] ?? '') === 'claro' ? 'claro' : 'escuro');
         header('Location: conta.php#aparencia');
+        exit;
+    }
+
+    /* Leads de exemplo: entram e saem todos juntos, sem tocar nos leads reais */
+    if (($_POST['acao'] ?? '') === 'exemplos') {
+        if (($_POST['fazer'] ?? '') === 'remover') {
+            $n = crm_exemplos_remover();
+            crm_aviso($n ? $n . ' leads de exemplo removidos.' : 'Não havia leads de exemplo.');
+        } else {
+            $n = crm_exemplos_adicionar($usuario['usuario']);
+            crm_aviso($n ? $n . ' leads de exemplo adicionados.' : 'Os leads de exemplo já estão no CRM.');
+        }
+        header('Location: conta.php');
         exit;
     }
 
@@ -84,6 +98,20 @@ crm_topo('Conta', $usuario);
       </button>
       <?php endforeach; ?>
     </div>
+  </form>
+
+  <?php $exemplos = crm_exemplos_total(); ?>
+  <form method="post" action="conta.php" class="aparencia exemplos" id="exemplos">
+    <?= crm_csrf_campo() ?>
+    <input type="hidden" name="acao" value="exemplos">
+    <h2>Leads de exemplo</h2>
+    <?php if ($exemplos): ?>
+    <p class="muted">Há <?= $exemplos ?> no CRM, com o selo "Exemplo". Eles entram nos números do painel. Remover apaga também o que você anotou neles e não mexe nos leads reais.</p>
+    <button type="submit" name="fazer" value="remover" class="btn btn-claro">Remover exemplos</button>
+    <?php else: ?>
+    <p class="muted">Preenchem o CRM com contatos fictícios em todas as etapas. Contam nos números do painel até serem removidos, mas não vão para a Meta, para o Google nem para o CSV.</p>
+    <button type="submit" name="fazer" value="adicionar" class="btn btn-claro">Adicionar <?= count(crm_exemplos_lista()) ?> exemplos</button>
+    <?php endif; ?>
   </form>
 </main>
 <?php crm_rodape();

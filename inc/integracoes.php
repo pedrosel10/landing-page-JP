@@ -72,6 +72,12 @@ function crm_enfileirar(int $leadId, string $evento, string $eventId = ''): void
     if (!isset(CRM_EVENTOS[$evento]) || !crm_meta_pronta() || crm_config('meta_ev_' . $evento, '1') !== '1') {
         return;
     }
+    /* Lead de exemplo nunca vira evento de anúncio */
+    $st = crm_db()->prepare('SELECT exemplo FROM leads WHERE id = ?');
+    $st->execute([$leadId]);
+    if ((int) $st->fetchColumn() === 1) {
+        return;
+    }
     crm_db()->prepare("INSERT OR IGNORE INTO envios (lead_id, plataforma, evento, event_id, status, tentativas, resposta, criado_em)
         VALUES (?, 'meta', ?, ?, 'pendente', 0, '', ?)")
         ->execute([$leadId, $evento, $eventId !== '' ? $eventId : 'jpcrm-' . $leadId . '-' . $evento, crm_agora()]);

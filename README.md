@@ -32,6 +32,9 @@
 - **Modo claro:** escolhido em Conta, em "Aparência", e vale só naquele aparelho (cookie `jp_tema`, gravado pelo PHP e
   renovado a cada visita). O escuro é o padrão. Todo o claro fica em `admin/assets/claro.css`, carregado por último;
   ao mudar uma tela, confira as duas aparências.
+- **Leads de exemplo:** em Conta, um botão adiciona contatos fictícios em todas as etapas e outro remove todos. Ficam em
+  `inc/exemplos.php`, marcados na coluna `exemplo`, com selo no painel. Contam nos números do painel, mas nunca vão para
+  a Meta, o Google Ads ou o CSV. Consulta nova que mande dados para fora precisa filtrar `exemplo = 0`.
 - `admin/login.php`, `admin/conta.php` e `admin/sair.php` só redirecionam: o deploy não apaga arquivos,
   então eles precisam existir para substituir as versões antigas no servidor.
 

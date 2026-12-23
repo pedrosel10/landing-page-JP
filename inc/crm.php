@@ -570,6 +570,17 @@ function crm_migrar(PDO $db): void
         $versao = 10;
     }
 
+    /* v11: marca os leads de exemplo (entram e saem pela página Conta) */
+    if ($versao < 11) {
+        $db->exec('BEGIN IMMEDIATE');
+        if (!in_array('exemplo', array_column($db->query('PRAGMA table_info(leads)')->fetchAll(), 'name'), true)) {
+            $db->exec('ALTER TABLE leads ADD COLUMN exemplo INTEGER NOT NULL DEFAULT 0');
+        }
+        $db->exec('PRAGMA user_version = 11');
+        $db->exec('COMMIT');
+        $versao = 11;
+    }
+
     /* Pontua os leads que ainda não têm pontuação (os antigos, na primeira vez) */
     if ((!empty($pontuarDepois) || !empty($repontuarTodos)) && function_exists('crm_pontuar')) {
         $sem = $db->query(!empty($repontuarTodos) ? 'SELECT * FROM leads' : "SELECT * FROM leads WHERE classe = ''")->fetchAll();
@@ -934,7 +945,7 @@ function crm_topo(string $titulo, ?array $usuario = null, string $classe = ''): 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@500<?= $claro ? ';700' : '' ?>&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../admin/assets/admin.css?v=30">
+<link rel="stylesheet" href="../admin/assets/admin.css?v=31">
 <?php if ($usuario): ?>
 <link rel="stylesheet" href="../central/assets/rodape.css?v=2">
 <?php endif; ?>

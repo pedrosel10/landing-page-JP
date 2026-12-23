@@ -406,3 +406,6 @@ button:disabled{cursor:not-allowed}
 .tema-claro .tema-mini i:first-child{background:#1B1110;box-shadow:none}
 .tema-claro .tema-mini i:nth-child(2){background:radial-gradient(120% 120% at 100% 0,#F0A488 0,#D95B55 30%,#7A2E33 80%);box-shadow:none}
 @media (max-width:560px){.aparencia{padding:0 18px}.tema{flex:1 1 130px}}
+.exemplos .btn{margin-top:14px}
+.selo-exemplo{border-style:dashed;font-weight:400}
+.nv-rodape .selo-exemplo{margin:0 auto 0 6px}
