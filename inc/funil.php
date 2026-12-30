@@ -128,7 +128,7 @@ function crm_itens_presenca(array $lead, int $maxSite, int $maxRede, int $maxEma
 
 /* Os 5 critérios do perfil ideal, como o formulário respondeu.
    Cada um: [rótulo, status, resposta, o que falta]. Status: 'ok', 'parcial', 'nao'
-   ou 'sem' (pergunta criada depois que o lead chegou). */
+   ou 'sem' (o formulário não perguntou). */
 function crm_perfil_ideal(array $lead): array
 {
     $fat = (string) ($lead['faturamento'] ?? '');
@@ -183,7 +183,7 @@ function crm_perfil_ideal(array $lead): array
         'faturamento' => ['Fatura R$ 100 mil+ por mês', $f[0], $resp(CRM_FATURAMENTO, $fat), $f[1]],
         'trafego'     => ['Já investe ou já investiu em tráfego', $nunca ? 'nao' : 'ok', $resp(CRM_INVESTIMENTO, $inv), $nunca ? 'nunca investiu em tráfego' : ''],
         'verba'       => ['Verba de R$ 2 mil+ por mês em anúncios', $v[0], $resp(CRM_INVESTIMENTO, $inv), $v[1]],
-        'atendimento' => ['Tem quem atenda os leads', $a[0], $atd === '' ? 'pergunta criada depois deste lead' : $resp(CRM_ATENDIMENTO, $atd), $a[1]],
+        'atendimento' => ['Tem quem atenda os leads', $a[0], $atd === '' ? 'não perguntado no formulário (confirme na conversa)' : $resp(CRM_ATENDIMENTO, $atd), $a[1]],
         'preco'       => ['Topa a assessoria de ' . crm_encaixe_preco_texto($lead) . '+ por mês', $e[0], $resp(CRM_ENCAIXE, $enc), $e[1]],
     ];
 }
@@ -212,7 +212,7 @@ function crm_nivel_formulario(array $lead, array $perfil): array
     }
 
     /* Para MQL: tudo "ok". Anúncios parados contam (o lead já investiu) e a
-       pergunta de atendimento pode faltar nos leads que chegaram antes dela. */
+       pergunta de atendimento pode faltar (só existiu de 27/10 a 30/12/2026). */
     $faltas = [];
     foreach ($perfil as $chave => $c) {
         $aceito = $c[1] === 'ok' || $c[1] === 'sem' || ($chave === 'verba' && $inv === 'parou');
@@ -253,10 +253,12 @@ function crm_pontuar(array $lead): array
         ['Verba: ' . (CRM_INVESTIMENTO[$inv] ?? 'não informada'), CRM_PONTOS_VERBA[$inv] ?? 0, 20],
         ['Preço da assessoria: ' . (CRM_ENCAIXE[$enc] ?? 'não respondeu'), CRM_PONTOS_ENCAIXE[crm_encaixe_base($lead)] ?? 0, 15],
         $atd === ''
-            ? ['Atendimento: não perguntado (lead anterior à pergunta)', 6, 12]
+            ? ['Atendimento: não perguntado no formulário', 6, 12]
             : ['Atendimento: ' . (CRM_ATENDIMENTO[$atd] ?? 'não informado'), CRM_PONTOS_ATENDIMENTO[$atd] ?? 0, 12],
         ['Desafio: ' . (CRM_DESAFIO[$des] ?? 'não informado'), (int) round((CRM_PONTOS_DESAFIO[$des] ?? 0) * 10 / 25), 10],
-        ['Papel: ' . (CRM_CARGO[$cargo] ?? 'não informado'), CRM_PONTOS_CARGO[$cargo] ?? 0, 7],
+        $cargo === ''
+            ? ['Papel: não perguntado no formulário', 3, 7]
+            : ['Papel: ' . (CRM_CARGO[$cargo] ?? 'não informado'), CRM_PONTOS_CARGO[$cargo] ?? 0, 7],
         ['Segmento: ' . ($seg !== '' ? $seg : 'não informado'), $pSeg, 6],
     ];
     $itens = array_merge($itens, crm_itens_presenca($lead, 3, 2, 2));

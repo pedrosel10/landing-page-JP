@@ -55,12 +55,13 @@ relevante e constante e de um bom atendimento, e topa pagar cerca de R$ 8 mil po
 |---|---|
 | **Desqualificado** | Critério eliminatório: fatura até R$ 50 mil; assessoria "não cabe no orçamento"; nunca investiu em tráfego (ou investe menos de R$ 2 mil) e fatura menos de R$ 100 mil; nunca investiu e não tem quem atenda os leads. |
 | **Lead** | Parcialmente qualificado: não foi eliminado, mas falta algum critério (ex.: fatura R$ 50 a 100 mil, quer começar daqui a meses, o dono atende quando dá). |
-| **MQL** | O formulário cumpre os 5 critérios: fatura R$ 100 mil+, já investe ou investiu, verba de R$ 2 mil+ (ou anúncios parados), tem quem atenda os leads e quer começar agora. Vai para a Meta como evento MQL. |
+| **MQL** | O formulário cumpre os critérios: fatura R$ 100 mil+, já investe ou investiu, verba de R$ 2 mil+ (ou anúncios parados) e quer começar agora. Quem atende os leads saiu do formulário em 30/12/2026 e é confirmado na conversa. Vai para a Meta como evento MQL. |
 | **SQL** | Confirmado na conversa: aceita o investimento, fala com quem decide, vai manter verba constante e tem atendimento pronto (os 4 obrigatórios), mais dor clara ou começo em até 60 dias. Vale mesmo que o formulário tenha dado outro nível. |
 
 A ficha do lead mostra a escada, os 5 critérios do perfil ideal (✓, ~ ou ✕) e por que
 o lead está naquele nível. A pontuação de 0 a 100 só ordena a prioridade dentro do nível.
-Quem se declara sócio ou dono já entra com "decisor" marcado. Regras em `inc/funil.php`.
+O papel na empresa saiu do formulário em 30/12/2026: "Fala com quem decide" é marcado na conversa
+(nos leads antigos, sócio ou dono já entrava marcado). Regras em `inc/funil.php`.
 A página mostra um agradecimento para cada nível: MQL tem prioridade, desqualificado não
 recebe promessa de reunião. Leads do formulário antigo (sem faturamento) mantêm a regra
 da época.

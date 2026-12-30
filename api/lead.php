@@ -107,10 +107,12 @@ if (!in_array($lead['segmento'], CRM_SEGMENTOS, true)) {
 if (!isset(CRM_FATURAMENTO[$lead['faturamento']])) {
     $erros[] = 'faturamento';
 }
-if (!isset(CRM_CARGO[$lead['cargo']])) {
+/* O papel na empresa e quem atende os contatos saíram do formulário em 30/12/2026:
+   vazio é aceito (páginas em cache ainda podem mandar) */
+if ($lead['cargo'] !== '' && !isset(CRM_CARGO[$lead['cargo']])) {
     $erros[] = 'cargo';
 }
-if (!isset(CRM_ATENDIMENTO[$lead['atendimento']])) {
+if ($lead['atendimento'] !== '' && !isset(CRM_ATENDIMENTO[$lead['atendimento']])) {
     $erros[] = 'atendimento';
 }
 if (!isset(CRM_ENCAIXE[$lead['encaixe']])) {

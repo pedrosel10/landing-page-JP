@@ -90,8 +90,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } elseif ($acao === 'testar_aviso') {
         $falso = [
             'nome' => 'Lead de teste', 'empresa' => 'Empresa Exemplo', 'whatsapp' => '(11) 99999-0000', 'email' => 'teste@example.com',
-            'site_instagram' => '@empresaexemplo', 'segmento' => 'Clínica / saúde', 'cargo' => 'socio', 'faturamento' => '200-500k',
-            'investimento' => '5-10k', 'atendimento' => 'equipe', 'encaixe' => 'agora-8k', 'desafio' => 'cac-alto',
+            'site_instagram' => '@empresaexemplo', 'segmento' => 'Clínica / saúde', 'cargo' => '', 'faturamento' => '200-500k',
+            'investimento' => '5-10k', 'atendimento' => '', 'encaixe' => 'agora-8k', 'desafio' => 'cac-alto',
             'objetivo' => 'Quero mais agendamentos.', 'utm_source' => '', 'utm_campaign' => '', 'utm_content' => '',
             'pontuacao' => 89, 'qualificacao' => 'mql',
         ];

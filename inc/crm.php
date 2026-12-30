@@ -117,7 +117,7 @@ const CRM_CARGO = [
     'outro'     => 'Outro',
 ];
 
-/* Quem atende os contatos que chegam dos anúncios (formulário a partir de 27/10/2026) */
+/* Quem atende os contatos que chegam dos anúncios (formulário de 27/10 a 30/12/2026; depois, vazio) */
 const CRM_ATENDIMENTO = [
     'processo' => 'Equipe comercial com processo definido',
     'equipe'   => 'Pessoa ou equipe dedicada, sem processo definido',
