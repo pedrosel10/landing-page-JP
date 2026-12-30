@@ -38,15 +38,17 @@ const CRM_MOTIVOS_PERDA = [
 /* ------------------------------ qualificação, do menos ao mais qualificado
    Cliente ideal: fatura a partir de R$ 100 mil por mês, já investe ou já investiu
    em tráfego pago, entende que precisa de verba relevante e constante e de um bom
-   processo de atendimento, e topa pagar cerca de R$ 4 mil por mês pela assessoria.
+   processo de atendimento, e topa pagar cerca de R$ 8 mil por mês pela assessoria
+   (R$ 4 mil para os leads que viram o preço antigo no formulário).
 
    Desqualificado: o formulário falhou em um critério eliminatório (fora do perfil).
    Lead: parcialmente qualificado; tem parte do perfil e pede conversa ou nutrição.
    MQL: o formulário cumpre todos os critérios do perfil ideal.
    SQL: a conversa confirmou os 4 critérios obrigatórios e pelo menos 1 dos outros 2.
    O SQL vale mesmo que o formulário tenha dado outro nível: a conversa manda. */
+/* {preco}: valor que o lead viu no formulário (crm_encaixe_preco_texto) */
 const CRM_CRITERIOS_SQL = [
-    'qual_orcamento' => ['Aceita o investimento', 'Topa pagar cerca de R$ 4 mil por mês pela assessoria, além da verba de anúncios.', true],
+    'qual_orcamento' => ['Aceita o investimento', 'Topa pagar cerca de {preco} por mês pela assessoria, além da verba de anúncios.', true],
     'qual_decisor'   => ['Fala com quem decide', 'É dono, sócio ou quem aprova a contratação.', true],
     'qual_verba'     => ['Verba relevante e constante', 'Vai manter pelo menos R$ 2 mil por mês em anúncios, todo mês.', true],
     'qual_operacao'  => ['Atendimento pronto', 'Tem quem responda os leads rápido e faça follow-up, ou topa estruturar isso.', true],
@@ -168,9 +170,10 @@ function crm_perfil_ideal(array $lead): array
         $a = ['nao', 'ainda não tem quem atenda os leads'];
     }
 
-    if ($enc === 'agora') {
+    $encBase = crm_encaixe_base($lead);
+    if ($encBase === 'agora') {
         $e = ['ok', ''];
-    } elseif ($enc === 'depois') {
+    } elseif ($encBase === 'depois') {
         $e = ['parcial', 'quer começar só daqui a alguns meses'];
     } else {
         $e = ['nao', 'disse que a assessoria ainda não cabe no orçamento'];
@@ -181,7 +184,7 @@ function crm_perfil_ideal(array $lead): array
         'trafego'     => ['Já investe ou já investiu em tráfego', $nunca ? 'nao' : 'ok', $resp(CRM_INVESTIMENTO, $inv), $nunca ? 'nunca investiu em tráfego' : ''],
         'verba'       => ['Verba de R$ 2 mil+ por mês em anúncios', $v[0], $resp(CRM_INVESTIMENTO, $inv), $v[1]],
         'atendimento' => ['Tem quem atenda os leads', $a[0], $atd === '' ? 'pergunta criada depois deste lead' : $resp(CRM_ATENDIMENTO, $atd), $a[1]],
-        'preco'       => ['Topa a assessoria de R$ 4 mil+ por mês', $e[0], $resp(CRM_ENCAIXE, $enc), $e[1]],
+        'preco'       => ['Topa a assessoria de ' . crm_encaixe_preco_texto($lead) . '+ por mês', $e[0], $resp(CRM_ENCAIXE, $enc), $e[1]],
     ];
 }
 
@@ -196,7 +199,7 @@ function crm_nivel_formulario(array $lead, array $perfil): array
 
     $eliminatorios = [
         [$fat === 'ate-50k', 'fatura até R$ 50 mil por mês'],
-        [($lead['encaixe'] ?? '') === 'nao-cabe', 'disse que a assessoria ainda não cabe no orçamento'],
+        [crm_encaixe_base($lead) === 'nao-cabe', 'disse que a assessoria ainda não cabe no orçamento'],
         [$nunca && !$fatOk, 'nunca investiu em tráfego e fatura menos de R$ 100 mil'],
         [$inv === 'ate-2k' && !$fatOk, 'investe menos de R$ 2 mil e fatura menos de R$ 100 mil'],
         [$inv === 'ate-2500' && !$fatOk, 'investe até R$ 2.500 e fatura menos de R$ 100 mil'],
@@ -248,7 +251,7 @@ function crm_pontuar(array $lead): array
     $itens = [
         ['Faturamento: ' . (CRM_FATURAMENTO[$fat] ?? 'não informado'), CRM_PONTOS_FATURAMENTO[$fat] ?? 0, 25],
         ['Verba: ' . (CRM_INVESTIMENTO[$inv] ?? 'não informada'), CRM_PONTOS_VERBA[$inv] ?? 0, 20],
-        ['Preço da assessoria: ' . (CRM_ENCAIXE[$enc] ?? 'não respondeu'), CRM_PONTOS_ENCAIXE[$enc] ?? 0, 15],
+        ['Preço da assessoria: ' . (CRM_ENCAIXE[$enc] ?? 'não respondeu'), CRM_PONTOS_ENCAIXE[crm_encaixe_base($lead)] ?? 0, 15],
         $atd === ''
             ? ['Atendimento: não perguntado (lead anterior à pergunta)', 6, 12]
             : ['Atendimento: ' . (CRM_ATENDIMENTO[$atd] ?? 'não informado'), CRM_PONTOS_ATENDIMENTO[$atd] ?? 0, 12],

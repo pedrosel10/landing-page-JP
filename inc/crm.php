@@ -125,12 +125,36 @@ const CRM_ATENDIMENTO = [
     'ninguem'  => 'Ainda não tem quem atenda',
 ];
 
-/* Resposta à pergunta "a assessoria parte de R$ 4 mil por mês, faz sentido?" */
+/* Resposta à pergunta "a assessoria parte de R$ X por mês, faz sentido?".
+   Com "-8k": formulário de R$ 8 mil (a partir de 30/12/2026). Sem sufixo: leads que viram R$ 4 mil. */
+const CRM_ASSESSORIA_PRECO = 8000;
+const CRM_ASSESSORIA_PRECO_ANTIGO = 4000;
 const CRM_ENCAIXE = [
-    'agora'    => 'Faz sentido, quer começar agora',
-    'depois'   => 'Faz sentido, mas daqui a alguns meses',
-    'nao-cabe' => 'Ainda não cabe no orçamento',
+    'agora-8k'    => 'Faz sentido, quer começar agora',
+    'depois-8k'   => 'Faz sentido, mas daqui a alguns meses',
+    'nao-cabe-8k' => 'Ainda não cabe no orçamento',
+    'agora'       => 'Faz sentido, quer começar agora',
+    'depois'      => 'Faz sentido, mas daqui a alguns meses',
+    'nao-cabe'    => 'Ainda não cabe no orçamento',
 ];
+
+/* A resposta sem o preço: agora, depois ou nao-cabe */
+function crm_encaixe_base(array $lead): string
+{
+    return (string) preg_replace('/-8k$/', '', (string) ($lead['encaixe'] ?? ''));
+}
+
+/* Preço da assessoria que este lead viu no formulário */
+function crm_encaixe_preco(array $lead): int
+{
+    return substr((string) ($lead['encaixe'] ?? ''), -3) === '-8k' ? CRM_ASSESSORIA_PRECO : CRM_ASSESSORIA_PRECO_ANTIGO;
+}
+
+/* "R$ 8 mil" */
+function crm_encaixe_preco_texto(array $lead): string
+{
+    return 'R$ ' . (int) (crm_encaixe_preco($lead) / 1000) . ' mil';
+}
 
 const CRM_DESAFIO = [
     'poucos-leads'             => 'Não consigo gerar clientes ou leads suficientes',

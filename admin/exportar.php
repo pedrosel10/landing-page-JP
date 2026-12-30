@@ -8,7 +8,7 @@ $colunas = [
     'id' => 'ID', 'criado_em' => 'Recebido em', 'nome' => 'Nome', 'empresa' => 'Empresa',
     'whatsapp' => 'WhatsApp', 'email' => 'E-mail', 'site_instagram' => 'Site/Instagram',
     'segmento' => 'Segmento', 'faturamento' => 'Faturamento', 'investimento' => 'Verba de anúncios',
-    'cargo' => 'Papel na empresa', 'atendimento' => 'Quem atende os contatos', 'encaixe' => 'Assessoria a partir de R$ 4 mil', 'perfil' => 'Perfil',
+    'cargo' => 'Papel na empresa', 'atendimento' => 'Quem atende os contatos', 'encaixe' => 'Preço da assessoria', 'perfil' => 'Perfil',
     'desafio' => 'Desafio', 'objetivo' => 'O que quer melhorar', 'status' => 'Etapa',
     'pontuacao' => 'Pontuação', 'qualificacao' => 'Qualificação',
     'proxima_acao' => 'Próxima ação', 'proxima_acao_em' => 'Próxima ação em', 'valor_mensal' => 'Valor mensal (R$)',
@@ -36,7 +36,9 @@ while ($l = $st->fetch()) {
     $l['faturamento'] = CRM_FATURAMENTO[$l['faturamento']] ?? $l['faturamento'];
     $l['investimento'] = CRM_INVESTIMENTO[$l['investimento']] ?? $l['investimento'];
     $l['cargo'] = CRM_CARGO[$l['cargo']] ?? $l['cargo'];
-    $l['encaixe'] = CRM_ENCAIXE[$l['encaixe']] ?? $l['encaixe'];
+    if ($l['encaixe'] !== '') {
+        $l['encaixe'] = (CRM_ENCAIXE[$l['encaixe']] ?? $l['encaixe']) . ' (a partir de ' . crm_encaixe_preco_texto($l) . ')';
+    }
     $l['atendimento'] = CRM_ATENDIMENTO[$l['atendimento']] ?? $l['atendimento'];
     $l['desafio'] = CRM_DESAFIO[$l['desafio']] ?? $l['desafio'];
     $l['status'] = CRM_STATUS[$l['status']] ?? $l['status'];

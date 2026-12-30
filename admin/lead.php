@@ -70,8 +70,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             crm_aviso('Anotação salva.');
         }
     } elseif ($acao === 'proposta_salvar') {
-        $nova = crm_proposta_do_lead($id) === null;
-        crm_proposta_salvar($id, crm_proposta_campos($_POST), $usuario['usuario']);
+        $salva = crm_proposta_do_lead($id);
+        $nova = $salva === null;
+        /* Campo do preço vazio: mantém o da proposta salva ou o que o lead viu no formulário */
+        $st = $db->prepare('SELECT encaixe FROM leads WHERE id = ?');
+        $st->execute([$id]);
+        $precoPadrao = $salva ? (int) $salva['assessoria'] : crm_encaixe_preco($st->fetch() ?: []);
+        crm_proposta_salvar($id, crm_proposta_campos($_POST, $precoPadrao), $usuario['usuario']);
         if ($nova && !empty($_POST['mover']) && in_array($lead['status'], ['novo', 'atendimento', 'agendada', 'realizada'], true)) {
             crm_mudar_etapa($id, 'proposta', $usuario['usuario']);
         }
@@ -294,7 +299,7 @@ crm_topo($lead['nome'], $usuario);
           <?php foreach (CRM_CRITERIOS_SQL as $campo => $info): ?>
             <label class="crit">
               <input type="checkbox" name="<?= h($campo) ?>" value="1"<?= !empty($lead[$campo]) ? ' checked' : '' ?>>
-              <span><b><?= h($info[0]) ?><?= $info[2] ? ' *' : '' ?></b><small><?= h($info[1]) ?></small></span>
+              <span><b><?= h($info[0]) ?><?= $info[2] ? ' *' : '' ?></b><small><?= h(str_replace('{preco}', crm_encaixe_preco_texto($lead), $info[1])) ?></small></span>
             </label>
           <?php endforeach; ?>
           <p class="muted regra">* obrigatórios. Vira SQL com os 4 obrigatórios e pelo menos 1 dos outros 2, mesmo que o formulário tenha dado outro nível.</p>
@@ -314,7 +319,7 @@ crm_topo($lead['nome'], $usuario);
           <div><dt>Verba de anúncios por mês</dt><dd><?= h(CRM_INVESTIMENTO[$lead['investimento']] ?? $lead['investimento']) ?></dd></div>
           <?php if ($lead['atendimento'] !== ''): ?><div><dt>Quem atende os contatos</dt><dd><?= h(CRM_ATENDIMENTO[$lead['atendimento']] ?? $lead['atendimento']) ?></dd></div><?php endif; ?>
           <?php if ($lead['cargo'] !== ''): ?><div><dt>Papel na empresa</dt><dd><?= h(CRM_CARGO[$lead['cargo']] ?? $lead['cargo']) ?></dd></div><?php endif; ?>
-          <?php if ($lead['encaixe'] !== ''): ?><div class="largo"><dt>Assessoria a partir de R$ 4 mil/mês</dt><dd><?= h(CRM_ENCAIXE[$lead['encaixe']] ?? $lead['encaixe']) ?></dd></div><?php endif; ?>
+          <?php if ($lead['encaixe'] !== ''): ?><div class="largo"><dt>Assessoria a partir de <?= h(crm_encaixe_preco_texto($lead)) ?>/mês</dt><dd><?= h(CRM_ENCAIXE[$lead['encaixe']] ?? $lead['encaixe']) ?></dd></div><?php endif; ?>
           <div class="largo"><dt>Principal desafio</dt><dd><?= h(CRM_DESAFIO[$lead['desafio']] ?? $lead['desafio']) ?></dd></div>
           <?php if ($lead['objetivo'] !== ''): ?><div class="largo"><dt>O que quer melhorar</dt><dd class="texto-livre"><?= nl2br(h($lead['objetivo'])) ?></dd></div><?php endif; ?>
         </dl>

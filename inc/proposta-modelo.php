@@ -1256,7 +1256,7 @@ input[type=range]:focus-visible{outline:2px solid var(--wine);outline-offset:4px
     <div class="inv-bento">
       <article class="inv-card time rv">
         <p class="mono">Assessoria J.P.Growth</p>
-        <p class="valor" id="vAssessoria">R$ 4.000<small>/mês</small></p>
+        <p class="valor" id="vAssessoria">R$ 8.000<small>/mês</small></p>
         <p>O time inteiro trabalhando na sua operação, conduzido pelos sócios.</p>
         <div class="inv-chips"><span>Estratégia</span><span>Tráfego pago</span><span>Copy</span><span>Roteiros</span><span>Criativos</span><span>Landing pages</span><span>Identidade</span><span>Dados</span><span>Relatório + dashboard</span></div>
       </article>
@@ -1268,7 +1268,7 @@ input[type=range]:focus-visible{outline:2px solid var(--wine);outline-offset:4px
       </article>
       <article class="inv-card total rv" style="--d:.2s">
         <p class="mono">Para começar</p>
-        <p class="valor" id="vTotal">R$ 6 mil<small style="color:rgba(246,241,234,.7)">/mês</small></p>
+        <p class="valor" id="vTotal">R$ 10 mil<small style="color:rgba(246,241,234,.7)">/mês</small></p>
         <div class="barra"><span>Time</span><span>Anúncios</span></div>
       </article>
     </div>
@@ -1284,8 +1284,8 @@ input[type=range]:focus-visible{outline:2px solid var(--wine);outline-offset:4px
         <div class="nivel-top"><p class="nivel-nome" id="nivelNome">Começar</p><div class="medidor" id="medidor"><i class="on"></i><i></i><i></i></div></div>
         <p class="nivel-desc" id="nivelDesc">Um canal principal (Meta ou Google, conforme o negócio). Foco em validar oferta e criativo.</p>
         <div class="conta-mes">
-          <div><span class="mono">Investimento do mês</span><b id="contaTotal">R$ 6.000</b></div>
-          <small id="contaQuebra">R$ 4.000 time + R$ 2.000 anúncios</small>
+          <div><span class="mono">Investimento do mês</span><b id="contaTotal">R$ 10.000</b></div>
+          <small id="contaQuebra">R$ 8.000 time + R$ 2.000 anúncios</small>
         </div>
       </div>
     </div>

@@ -165,7 +165,7 @@ if (CRM_EMAIL_AVISO !== '') {
         . "E-mail: {$lead['email']}\nSegmento: {$lead['segmento']}\n"
         . 'Faturamento: ' . CRM_FATURAMENTO[$lead['faturamento']] . "\n"
         . 'Investimento: ' . CRM_INVESTIMENTO[$lead['investimento']] . "\n"
-        . 'Preço da assessoria: ' . CRM_ENCAIXE[$lead['encaixe']] . "\n"
+        . 'Preço da assessoria: ' . CRM_ENCAIXE[$lead['encaixe']] . ' (a partir de ' . crm_encaixe_preco_texto($lead) . ")\n"
         . 'Qualificação: ' . CRM_QUALIFICACAO[$lead['qualificacao']] . "\n";
     @mail(CRM_EMAIL_AVISO, '=?UTF-8?B?' . base64_encode('Novo lead: ' . $lead['nome']) . '?=', $corpo,
         "Content-Type: text/plain; charset=UTF-8\r\n");

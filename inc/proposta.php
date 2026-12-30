@@ -106,14 +106,14 @@ function crm_proposta_sugestao(array $lead): array
         'obs1' => '', 'obs2' => '', 'obs3' => '',
         'desafio_curto'  => CRM_PROPOSTA_DESAFIO_FALA[$lead['desafio']] ?? '',
         'caso'           => CRM_PROPOSTA_CASO_SEGMENTO[$lead['segmento']] ?? 'captacao',
-        'assessoria'     => 4000,
+        'assessoria'     => crm_encaixe_preco($lead), // o preço que o lead viu no formulário
         'verba_minima'   => 2000,
         'prazo_contrato' => '5 dias úteis',
     ];
 }
 
 /* Campos do formulário da ficha, limpos e com limite (só estas colunas são gravadas) */
-function crm_proposta_campos(array $post): array
+function crm_proposta_campos(array $post, int $assessoria = CRM_ASSESSORIA_PRECO): array
 {
     $reais = function ($valor, int $padrao): int {
         $n = (int) round(crm_valor_br((string) $valor));
@@ -135,7 +135,7 @@ function crm_proposta_campos(array $post): array
         'obs3'           => crm_texto($post['obs3'] ?? '', 220),
         'desafio_curto'  => rtrim(crm_texto($post['desafio_curto'] ?? '', 140), '. '),
         'caso'           => isset(CRM_PROPOSTA_CASOS[$caso]) ? $caso : 'captacao',
-        'assessoria'     => $reais($post['assessoria'] ?? '', 4000),
+        'assessoria'     => $reais($post['assessoria'] ?? '', $assessoria),
         'verba_minima'   => $reais($post['verba_minima'] ?? '', 2000),
         'prazo_contrato' => crm_texto($post['prazo_contrato'] ?? '', 40) ?: '5 dias úteis',
     ];
@@ -332,7 +332,7 @@ function crm_proposta_geral(): array
         'token'          => crm_config('proposta_geral_token'),
         'ativa'          => crm_config('proposta_geral_ativa', '1') === '1',
         'caso'           => crm_config('proposta_geral_caso', 'educacao-pos'),
-        'assessoria'     => (int) crm_config('proposta_geral_assessoria', '4000'),
+        'assessoria'     => (int) crm_config('proposta_geral_assessoria', (string) CRM_ASSESSORIA_PRECO),
         'verba_minima'   => (int) crm_config('proposta_geral_verba', '2000'),
         'prazo_contrato' => crm_config('proposta_geral_prazo', '5 dias úteis'),
         'visitas'        => (int) crm_config('proposta_geral_visitas', '0'),
@@ -380,7 +380,7 @@ function crm_proposta_geral_dados(array $g): array
 
 function crm_proposta_geral_salvar(array $post): void
 {
-    $c = crm_proposta_campos($post);
+    $c = crm_proposta_campos($post, crm_proposta_geral()['assessoria']);
     crm_config_salvar([
         'proposta_geral_caso'       => $c['caso'],
         'proposta_geral_assessoria' => $c['assessoria'],

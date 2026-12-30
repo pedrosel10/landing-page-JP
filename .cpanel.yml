@@ -12,7 +12,6 @@ deployment:
     - export DEPLOYPATH=$HOME/public_html/jp/
     - /bin/mkdir -p $DEPLOYPATH
     - /bin/mkdir -p ${DEPLOYPATH}logos
-    - /bin/cp index.html privacidade.html $DEPLOYPATH
     - /bin/cp logos/*.webp ${DEPLOYPATH}logos/
     - /bin/mkdir -p ${DEPLOYPATH}fotos
     - /bin/cp fotos/*.webp ${DEPLOYPATH}fotos/
@@ -20,8 +19,6 @@ deployment:
     - /bin/cp marca/*.svg ${DEPLOYPATH}marca/
     - /bin/cp -R marcas $DEPLOYPATH
     - /bin/cp -R prints $DEPLOYPATH
-    # Versão 2 da landing (/jp/v2/): usa as pastas marca, logos, fotos, marcas e prints da página principal
-    - /bin/cp -R v2 $DEPLOYPATH
     # Proposta do cliente (/jp/proposta/?t=CÓDIGO): só o index.php; o conteúdo vem do CRM
     - /bin/mkdir -p ${DEPLOYPATH}proposta
     - /bin/cp proposta/index.php ${DEPLOYPATH}proposta/
@@ -36,3 +33,7 @@ deployment:
     - /bin/cp -R inc $DEPLOYPATH
     - /bin/cp -R api $DEPLOYPATH
     - /bin/cp -R admin $DEPLOYPATH
+    # Landings por último: o formulário novo só entra no ar depois do CRM que entende as respostas dele
+    - /bin/cp index.html privacidade.html $DEPLOYPATH
+    # Versão 2 da landing (/jp/v2/): usa as pastas marca, logos, fotos, marcas e prints da página principal
+    - /bin/cp -R v2 $DEPLOYPATH

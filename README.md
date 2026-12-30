@@ -48,7 +48,8 @@ e o card ganha o alerta "parado há X dias" quando passa dele. Cada lead tem uma
 
 **Qualificação, do menos ao mais qualificado.** Cliente ideal: fatura a partir de
 R$ 100 mil por mês, já investe ou já investiu em tráfego, entende que precisa de verba
-relevante e constante e de um bom atendimento, e topa pagar cerca de R$ 4 mil por mês.
+relevante e constante e de um bom atendimento, e topa pagar cerca de R$ 8 mil por mês
+(leads que viram R$ 4 mil no formulário antigo continuam avaliados por esse valor).
 
 | Nível | Quando |
 |---|---|

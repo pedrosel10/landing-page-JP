@@ -26,7 +26,7 @@ crm_proposta_mostrar([
     'caso'           => 'captacao',
     'data'           => crm_data_extenso(null),
     'prazo_contrato' => '5 dias úteis',
-    'assessoria'     => 4000,
+    'assessoria'     => CRM_ASSESSORIA_PRECO,
     'verba_minima'   => 2000,
     'whatsapp'       => CRM_PROPOSTA_WHATSAPP,
     'rastreio'       => null,
