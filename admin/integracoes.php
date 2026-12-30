@@ -77,6 +77,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         header('Location: integracoes.php#onboarding');
         exit;
+    } elseif ($acao === 'salvar_aviso') {
+        $emails = crm_aviso_lead_emails((string) ($_POST['aviso_lead_emails'] ?? ''));
+        if ($emails === null) {
+            crm_aviso('Confira os e-mails: algum parece inválido ou passou de 3. Nada foi salvo.', 'erro');
+        } else {
+            crm_config_salvar(['aviso_lead_emails' => implode(', ', $emails), 'aviso_lead_falha' => '']);
+            crm_aviso($emails ? 'Aviso ligado. Clique em Enviar teste para conferir se chega.' : 'Aviso por e-mail desligado.');
+        }
+        header('Location: integracoes.php#aviso');
+        exit;
+    } elseif ($acao === 'testar_aviso') {
+        $falso = [
+            'nome' => 'Lead de teste', 'empresa' => 'Empresa Exemplo', 'whatsapp' => '(11) 99999-0000', 'email' => 'teste@example.com',
+            'site_instagram' => '@empresaexemplo', 'segmento' => 'Clínica / saúde', 'cargo' => 'socio', 'faturamento' => '200-500k',
+            'investimento' => '5-10k', 'atendimento' => 'equipe', 'encaixe' => 'agora-8k', 'desafio' => 'cac-alto',
+            'objetivo' => 'Quero mais agendamentos.', 'utm_source' => '', 'utm_campaign' => '', 'utm_content' => '',
+            'pontuacao' => 89, 'qualificacao' => 'mql',
+        ];
+        if (crm_config('aviso_lead_emails') === '') {
+            crm_aviso('Salve um e-mail antes de testar.', 'erro');
+        } elseif (crm_avisar_lead($falso, crm_base_url() . '/admin/', true)) {
+            crm_aviso('Teste enviado. Se não chegar em alguns minutos, olhe o spam.');
+        } else {
+            crm_aviso('O servidor recusou o envio do e-mail.', 'erro');
+        }
+        header('Location: integracoes.php#aviso');
+        exit;
     } elseif ($acao === 'salvar_google') {
         $valores = ['google_ativo' => isset($_POST['google_ativo']) ? '1' : '0'];
         foreach (['mql', 'sql', 'agendada', 'ganho'] as $ev) {
@@ -115,6 +142,19 @@ crm_topo('Integrações', $usuario);
 <main class="wrap estreito-medio">
   <h1>Integrações</h1>
   <p class="muted">Devolva os dados do funil para a Meta e o Google, para que as campanhas aprendam quais leads viram SQL, reunião e venda.</p>
+
+  <section class="cartao integ" id="aviso">
+    <?php $avisoLigado = crm_config('aviso_lead_emails') !== ''; $avisoFalha = crm_config('aviso_lead_falha'); ?>
+    <div class="integ-cab"><h2>Aviso de lead novo por e-mail</h2><span class="estado estado-<?= $avisoFalha !== '' ? 'aviso' : ($avisoLigado ? 'ok' : 'off') ?>"><?= $avisoFalha !== '' ? 'Falhou no último envio' : ($avisoLigado ? 'Ligado' : 'Desligado') ?></span></div>
+    <form method="post" class="form">
+      <?= crm_csrf_campo() ?>
+      <input type="hidden" name="acao" value="salvar_aviso">
+      <label>Quem recebe (até 3 e-mails, separados por vírgula)<input name="aviso_lead_emails" inputmode="email" maxlength="500" autocomplete="off" value="<?= h(crm_config('aviso_lead_emails')) ?>"></label>
+      <div class="botoes"><button type="submit" class="btn btn-primario">Salvar</button></div>
+    </form>
+    <?php if ($avisoLigado): ?><div class="botoes"><form method="post"><?= crm_csrf_campo() ?><input type="hidden" name="acao" value="testar_aviso"><button type="submit" class="btn btn-claro">Enviar teste</button></form></div><?php endif; ?>
+    <p class="muted regra">A cada formulário enviado no site, chega um e-mail com todas as respostas, a qualificação e o link da ficha. Os endereços ficam só no banco. Para desligar, salve o campo vazio.<?= $avisoFalha !== '' ? ' Última falha: ' . h(crm_data($avisoFalha)) . '.' : '' ?></p>
+  </section>
 
   <section class="cartao integ">
     <div class="integ-cab"><h2>Meta Ads · API de Conversões</h2><span class="estado estado-<?= h($metaStatus[1]) ?>"><?= h($metaStatus[0]) ?></span></div>

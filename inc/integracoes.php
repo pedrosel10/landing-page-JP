@@ -257,6 +257,68 @@ function crm_liberar_resposta(): bool
     return false;
 }
 
+/* ------------------------------------------- aviso de lead novo por e-mail */
+
+/* "a@x.com, b@y.com" → até 3 e-mails válidos; null se algum for inválido */
+function crm_aviso_lead_emails(string $texto): ?array
+{
+    $lista = array_values(array_unique(preg_split('/[\s,;]+/', trim($texto), -1, PREG_SPLIT_NO_EMPTY) ?: []));
+    foreach ($lista as $email) {
+        if (strlen($email) > 160 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return null;
+        }
+    }
+    return count($lista) <= 3 ? $lista : null;
+}
+
+/* Manda os dados do lead para os e-mails cadastrados. Devolve true se o servidor aceitou
+   o envio (a entrega na caixa de entrada depende do provedor de quem recebe). */
+function crm_avisar_lead(array $lead, string $url, bool $teste = false): bool
+{
+    $para = crm_aviso_lead_emails(crm_config('aviso_lead_emails'));
+    if (!$para) {
+        return false;
+    }
+    $nivel = CRM_QUALIFICACAO[$lead['qualificacao']] ?? $lead['qualificacao'];
+    $digitos = preg_replace('/\D/', '', (string) $lead['whatsapp']) ?? '';
+    $whats = strlen($digitos) <= 11 ? '55' . $digitos : $digitos;
+    $linhas = [
+        'Nome' => $lead['nome'], 'Empresa' => $lead['empresa'],
+        'WhatsApp' => $lead['whatsapp'] . ' (https://wa.me/' . $whats . ')',
+        'E-mail' => $lead['email'], 'Site/Instagram' => $lead['site_instagram'], 'Segmento' => $lead['segmento'],
+        'Papel na empresa' => CRM_CARGO[$lead['cargo']] ?? '',
+        'Faturamento' => CRM_FATURAMENTO[$lead['faturamento']] ?? '',
+        'Verba de anúncios' => CRM_INVESTIMENTO[$lead['investimento']] ?? '',
+        'Quem atende os contatos' => CRM_ATENDIMENTO[$lead['atendimento']] ?? '',
+        'Assessoria a partir de ' . crm_encaixe_preco_texto($lead) => CRM_ENCAIXE[$lead['encaixe']] ?? '',
+        'Principal desafio' => CRM_DESAFIO[$lead['desafio']] ?? '',
+        'O que quer melhorar' => $lead['objetivo'],
+        'Campanha' => implode(' / ', array_filter([$lead['utm_source'], $lead['utm_campaign'], $lead['utm_content']], 'strlen')),
+    ];
+    $corpo = ($teste ? "TESTE: este lead não existe, é só para conferir o aviso.\n\n" : '')
+        . "Novo lead pelo site: {$nivel}, {$lead['pontuacao']} de 100 pontos\n\n";
+    foreach ($linhas as $rotulo => $valor) {
+        if ((string) $valor !== '') {
+            $corpo .= $rotulo . ': ' . $valor . "\n";
+        }
+    }
+    $corpo .= "\nAbrir no CRM: {$url}\n";
+
+    /* Assunto em pedaços curtos: cada palavra codificada tem limite de 75 caracteres */
+    $assunto = ($teste ? '[Teste] ' : '') . "Novo lead ({$nivel}): {$lead['nome']}, {$lead['empresa']}";
+    preg_match_all('/.{1,10}/us', (string) preg_replace('/\s+/u', ' ', $assunto), $p);
+    $assunto = implode("\r\n ", array_map(function ($t) {
+        return '=?UTF-8?B?' . base64_encode($t) . '?=';
+    }, array_slice($p[0], 0, 15)));
+    $cab = 'From: CRM J.P.Growth <' . CRM_EMAIL_REMETENTE . ">\r\n"
+        . (filter_var($lead['email'], FILTER_VALIDATE_EMAIL) && !$teste ? "Reply-To: {$lead['email']}\r\n" : '')
+        . "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64";
+
+    $ok = function_exists('mail') && @mail(implode(', ', $para), $assunto, chunk_split(base64_encode($corpo)), $cab, '-f' . CRM_EMAIL_REMETENTE);
+    crm_config_salvar(['aviso_lead_falha' => $ok ? '' : crm_agora()]);
+    return $ok;
+}
+
 /* ------------------------------------------------------------- google */
 
 function crm_google_chave_valida(string $chave): bool

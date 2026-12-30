@@ -33,8 +33,9 @@ const CRM_LEAD_MAX_GERAL = 300;    // envios por hora, somando todos
 /* Backups automáticos do banco (1 por dia, feitos quando alguém abre o painel) */
 const CRM_BACKUPS_MANTIDOS = 30;
 
-/* E-mail que recebe aviso a cada lead novo. Vazio = desligado. */
-const CRM_EMAIL_AVISO = '';
+/* Remetente do aviso de lead novo (e-mail do próprio domínio, para não cair no spam).
+   Quem recebe é cadastrado no painel, em Integrações, e fica só no banco. */
+const CRM_EMAIL_REMETENTE = 'contato@pedroselestrim.com';
 
 /* WhatsApp comercial da J.P.Growth no botão "Quero começar" da proposta
    (DDI + DDD + número, só dígitos, ex.: 5527999999999). Vazio = o botão abre um e-mail. */

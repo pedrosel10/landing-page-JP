@@ -158,26 +158,20 @@ try {
     crm_falha('Erro ao gravar lead: ' . $e->getMessage());
 }
 
-/* Aviso por e-mail (opcional). Falha no e-mail não afeta o lead já gravado. */
-if (CRM_EMAIL_AVISO !== '') {
-    $corpo = "Novo lead pela landing page:\n\n"
-        . "Nome: {$lead['nome']}\nEmpresa: {$lead['empresa']}\nWhatsApp: {$lead['whatsapp']}\n"
-        . "E-mail: {$lead['email']}\nSegmento: {$lead['segmento']}\n"
-        . 'Faturamento: ' . CRM_FATURAMENTO[$lead['faturamento']] . "\n"
-        . 'Investimento: ' . CRM_INVESTIMENTO[$lead['investimento']] . "\n"
-        . 'Preço da assessoria: ' . CRM_ENCAIXE[$lead['encaixe']] . ' (a partir de ' . crm_encaixe_preco_texto($lead) . ")\n"
-        . 'Qualificação: ' . CRM_QUALIFICACAO[$lead['qualificacao']] . "\n";
-    @mail(CRM_EMAIL_AVISO, '=?UTF-8?B?' . base64_encode('Novo lead: ' . $lead['nome']) . '?=', $corpo,
-        "Content-Type: text/plain; charset=UTF-8\r\n");
-}
-
 /* Responde ao visitante e só depois conversa com a Meta (ele não espera).
    "retorno" escolhe a mensagem de agradecimento: MQL tem prioridade, desqualificado
    não ganha promessa de reunião. */
 $retorno = ['mql' => 'prioridade', 'sql' => 'prioridade', 'lead' => 'padrao', 'desqualificado' => 'fora'][$lead['qualificacao']];
 http_response_code(200);
 echo json_encode(['ok' => true, 'retorno' => $retorno]);
-if (crm_liberar_resposta()) {
-    ignore_user_abort(true);
+$liberou = crm_liberar_resposta();
+ignore_user_abort(true);
+/* Aviso por e-mail (Integrações → Aviso de lead novo). Falha aqui não afeta o lead já gravado. */
+try {
+    crm_avisar_lead($lead, crm_base_url() . '/admin/lead.php?id=' . $novoId);
+} catch (Throwable $e) {
+    error_log('Aviso de lead por e-mail: ' . $e->getMessage());
+}
+if ($liberou) {
     crm_processar_envios(3);
 }

@@ -720,6 +720,16 @@ function crm_caminho_base(): string
     return rtrim(str_replace('\\', '/', dirname(rtrim(crm_caminho_admin(), '/') ?: '/')), '/') . '/';
 }
 
+/* Endereço completo da raiz do site, sem barra no fim (https://dominio/jp) */
+function crm_base_url(): string
+{
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    if (!preg_match('/^[a-z0-9.\-]+(:\d+)?$/i', $host)) {
+        $host = 'localhost';
+    }
+    return (crm_https() ? 'https://' : 'http://') . $host . rtrim(crm_caminho_base(), '/');
+}
+
 /* Página do painel para onde voltar depois do login (só endereços daqui de dentro) */
 function crm_destino_seguro($destino): string
 {
