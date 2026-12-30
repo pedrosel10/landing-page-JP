@@ -16,7 +16,7 @@ deployment:
     - /bin/mkdir -p ${DEPLOYPATH}fotos
     - /bin/cp fotos/*.webp ${DEPLOYPATH}fotos/
     - /bin/mkdir -p ${DEPLOYPATH}marca
-    - /bin/cp marca/*.svg ${DEPLOYPATH}marca/
+    - /bin/cp marca/*.svg marca/*.png ${DEPLOYPATH}marca/
     - /bin/cp -R marcas $DEPLOYPATH
     - /bin/cp -R prints $DEPLOYPATH
     # Proposta do cliente (/jp/proposta/?t=CÓDIGO): só o index.php; o conteúdo vem do CRM

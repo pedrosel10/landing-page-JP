@@ -314,20 +314,16 @@ function crm_avisar_lead(array $lead, string $url, bool $teste = false): bool
         . (filter_var($lead['email'], FILTER_VALIDATE_EMAIL) && !$teste ? "Reply-To: {$lead['email']}\r\n" : '')
         . "MIME-Version: 1.0\r\n";
 
-    /* Texto puro (para quem não abre HTML) + HTML com o topo da marca embutido */
+    /* Texto puro (para quem não abre HTML) + HTML com o visual da marca */
     require_once __DIR__ . '/email-lead.php';
     $alt = 'alt-' . bin2hex(random_bytes(12));
-    $rel = 'rel-' . bin2hex(random_bytes(12));
-    $parte = function (string $tipo, string $conteudo, string $extra = ''): string {
-        return "Content-Type: {$tipo}\r\nContent-Transfer-Encoding: base64\r\n{$extra}\r\n" . chunk_split(base64_encode($conteudo));
+    $parte = function (string $tipo, string $conteudo): string {
+        return "Content-Type: {$tipo}\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($conteudo));
     };
     $cab .= "Content-Type: multipart/alternative; boundary=\"{$alt}\"";
     $mensagem = "--{$alt}\r\n" . $parte('text/plain; charset=UTF-8', $corpo)
-        . "--{$alt}\r\nContent-Type: multipart/related; type=\"text/html\"; boundary=\"{$rel}\"\r\n\r\n"
-        . "--{$rel}\r\n" . $parte('text/html; charset=UTF-8', crm_email_lead_html($lead, $url, $teste))
-        . "--{$rel}\r\n" . $parte('image/png; name="topo.png"', (string) @file_get_contents(__DIR__ . '/email-topo.png'),
-            "Content-ID: <topo@jpgrowth>\r\nContent-Disposition: inline; filename=\"topo.png\"\r\n")
-        . "--{$rel}--\r\n--{$alt}--\r\n";
+        . "--{$alt}\r\n" . $parte('text/html; charset=UTF-8', crm_email_lead_html($lead, $url, $teste))
+        . "--{$alt}--\r\n";
 
     $ok = function_exists('mail') && @mail(implode(', ', $para), $assunto, $mensagem, $cab, '-f' . CRM_EMAIL_REMETENTE);
     crm_config_salvar(['aviso_lead_falha' => $ok ? '' : crm_agora()]);

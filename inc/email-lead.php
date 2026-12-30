@@ -1,7 +1,7 @@
 <?php
 /* Visual do e-mail de lead novo. Tabelas e estilos na própria tag porque Gmail e
-   Outlook ignoram quase todo o CSS de página. O topo (inc/email-topo.png) vai
-   dentro do e-mail, então aparece mesmo com imagens externas bloqueadas. */
+   Outlook ignoram quase todo o CSS de página. O topo (marca/email-topo.png) é
+   carregado do site e tem link: embutido, o Gmail mostraria como anexo. */
 
 function crm_email_lead_html(array $lead, string $url, bool $teste): string
 {
@@ -71,7 +71,7 @@ function crm_email_lead_html(array $lead, string $url, bool $teste): string
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;"><?= h("{$faturamento} de faturamento, verba de {$verba}. " . (CRM_DESAFIO[$lead['desafio']] ?? '')) ?></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#E8E3DA" style="background:#E8E3DA;"><tr><td class="fora" align="center" style="padding:32px 16px;">
 <table role="presentation" class="cartao" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FBF9F5" style="max-width:600px;background:#FBF9F5;border-radius:20px;overflow:hidden;">
-  <tr><td bgcolor="#2A1512" style="background:#2A1512;font-size:0;line-height:0;"><img src="cid:topo@jpgrowth" width="600" alt="J.P.Growth" style="display:block;width:100%;height:auto;border:0;color:#F1ECE4;font:600 20px/60px Arial,sans-serif;"></td></tr>
+  <tr><td bgcolor="#2A1512" style="background:#2A1512;font-size:0;line-height:0;"><a href="<?= h($url) ?>" style="display:block;text-decoration:none;"><img src="<?= h(crm_base_url()) ?>/marca/email-topo.png" width="600" alt="J.P.Growth" style="display:block;width:100%;height:auto;border:0;color:#F1ECE4;font:600 20px/60px Arial,sans-serif;"></a></td></tr>
 <?php if ($teste): ?>
   <tr><td class="pad" style="<?= $fonte ?>background:#F1EDE6;padding:12px 36px;font-size:13px;line-height:18px;color:#4B403B;">Este é um teste. O lead abaixo não existe.</td></tr>
 <?php endif; ?>
